@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World News in English | أخبار العالم بالإنجليزية</title>
+  <meta name="description" content="أخبار عالمية يومية بالإنجليزية الأمريكية مع الترجمة العربية والنطق ومعاني الكلمات.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <span class="brand-en">World News English</span>
+        <span class="brand-ar">أخبار العالم بالإنجليزية الأمريكية</span>
+      </div>
+      <div class="controls">
+        <select id="dateSelect" aria-label="اختر التاريخ"></select>
+        <select id="voiceSelect" aria-label="اختر الصوت" title="اختر الصوت"></select>
+        <label class="toggle">
+          <input type="checkbox" id="toggleAr" checked>
+          <span>الترجمة</span>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="hint">اضغط على أي كلمة لمعرفة معناها ونطقها وأمثلة عليها. الكلمات <mark class="vocab-sample">المظلّلة</mark> هي كلمات اليوم المهمة.</p>
+    <p id="voiceNote" class="voice-note" hidden></p>
+    <div id="articles"></div>
+  </main>
+
+  <footer class="wrap foot">
+    <p>الأخبار مكتوبة بلغة مبسّطة لتعلّم الإنجليزية، مع رابط للمصدر الأصلي في كل خبر.</p>
+  </footer>
+
+  <!-- Word card -->
+  <div id="overlay" class="overlay" hidden></div>
+  <section id="card" class="card" hidden aria-live="polite">
+    <button class="close" id="closeCard" aria-label="إغلاق">×</button>
+    <div id="cardBody"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
