@@ -564,7 +564,9 @@
     const paras = Array.from(body.querySelectorAll("p, li"))
       .filter((p) => !p.querySelector("p, li"))
       .map((p) => p.textContent.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").replace(/\s+/g, " ").trim())
-      .filter((t) => t.length > 30 && !JUNK.test(t) && /[a-z]/.test(t));
+      .filter((t) => t.length > 30 && !JUNK.test(t) && /[a-z]/.test(t))
+      // photo captions and sub-headings usually have no final punctuation
+      .filter((t) => /[.!?:"”’)]$/.test(t) || t.split(" ").length > 25);
     const text = paras.join(" ");
     if (text.split(" ").length < 60) throw new Error("too short");
     fullCache[url] = text;
