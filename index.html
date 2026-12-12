@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>World News in English | أخبار العالم بالإنجليزية</title>
   <meta name="description" content="أخبار عالمية يومية بالإنجليزية الأمريكية مع الترجمة العربية والنطق ومعاني الكلمات، وأخبار حيّة من BBC وThe Guardian، وحفظ الكلمات ومراجعتها.">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#1d232b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -38,13 +39,17 @@
     <p id="voiceNote" class="voice-note" hidden></p>
 
     <section id="view-lessons">
+      <button class="more-news" data-tab="live">🌍 تريد أخبارًا أكثر؟ اختر من قوائم أخبار BBC وGuardian وAl Jazeera وNPR ←</button>
       <p class="hint">اضغط على أي كلمة لمعرفة معناها ونطقها وأمثلة عليها. الكلمات <mark class="vocab-sample">المظلّلة</mark> هي كلمات اليوم المهمة.</p>
       <div id="articles"></div>
     </section>
 
     <section id="view-live" hidden>
       <p class="hint">أخبار حقيقية تتجدّد تلقائيًا من مواقع الأخبار العالمية، بلغتها الأصلية. الترجمة هنا آلية.</p>
-      <div class="src-chips" id="srcChips"></div>
+      <div class="src-box">
+        <h3>اختر قائمة الأخبار:</h3>
+        <div class="src-chips" id="srcChips"></div>
+      </div>
       <div id="live"></div>
     </section>
 

@@ -57,34 +57,39 @@
     return s;
   }
 
+  // Voice options: "google" = Google's online voice (clear, natural), otherwise a device voice.
+  let voiceMode = "google";
+  try { voiceMode = localStorage.getItem("voiceURI") || "google"; } catch (e) {}
+  let googleFailed = false;
+
   function loadVoices() {
-    if (!hasTTS) return;
-    const all = speechSynthesis.getVoices();
+    const all = hasTTS ? speechSynthesis.getVoices() : [];
     enVoices = all.filter((v) => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
-    let saved = null;
-    try { saved = localStorage.getItem("voiceURI"); } catch (e) {}
-    usVoice = enVoices.find((v) => v.voiceURI === saved) || enVoices[0] || null;
+    usVoice = enVoices.find((v) => v.voiceURI === voiceMode) || enVoices[0] || null;
     if (voiceSelect) {
-      voiceSelect.innerHTML = enVoices.length
-        ? enVoices.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")
-        : '<option value="">لا يوجد صوت إنجليزي</option>';
-      if (usVoice) voiceSelect.value = String(enVoices.indexOf(usVoice));
-    }
-    if (all.length && !enVoices.length) {
-      showNote("جهازك لا يحتوي على صوت إنجليزي، لذلك قد يكون النطق غير مفهوم. أضف صوتًا إنجليزيًا (أمريكيًا) من إعدادات الجهاز: <b>الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات</b> في الآيفون، أو <b>الإعدادات ← الوقت واللغة ← الكلام</b> في ويندوز. أو افتح الموقع في متصفح Chrome.");
-    } else {
-      showNote("");
+      voiceSelect.innerHTML = '<option value="google">🔊 صوت Google (الأوضح)</option>' +
+        enVoices.map((v, i) => `<option value="${i}">صوت الجهاز: ${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+      voiceSelect.value = voiceMode === "google" || !usVoice || usVoice.voiceURI !== voiceMode ? "google" : String(enVoices.indexOf(usVoice));
     }
   }
   if (hasTTS) {
     loadVoices();
     speechSynthesis.onvoiceschanged = loadVoices;
     setTimeout(loadVoices, 800);
+  } else {
+    loadVoices();
   }
   if (voiceSelect) {
     voiceSelect.addEventListener("change", () => {
-      usVoice = enVoices[Number(voiceSelect.value)] || usVoice;
-      try { if (usVoice) localStorage.setItem("voiceURI", usVoice.voiceURI); } catch (e) {}
+      if (voiceSelect.value === "google") {
+        voiceMode = "google";
+        googleFailed = false;
+      } else {
+        usVoice = enVoices[Number(voiceSelect.value)] || usVoice;
+        voiceMode = usVoice ? usVoice.voiceURI : "google";
+      }
+      try { localStorage.setItem("voiceURI", voiceMode); } catch (e) {}
+      showNote("");
       speak("Hello! This is how I sound. Welcome to World News English.", 0.95);
     });
   }
@@ -97,18 +102,73 @@
     $$(".sentence.reading").forEach((s) => s.classList.remove("reading"));
   }
 
-  // text can be a string or an array of sentences (spoken one after another:
-  // long single utterances get cut off in Chrome). onPart(i) is called as each part starts.
-  function speak(text, rate, btn, onPart) {
+  // Google's voice accepts about 200 characters per request, so long sentences are cut at commas or spaces.
+  function chunkText(text) {
+    const out = [];
+    let rest = String(text).trim();
+    while (rest.length > 190) {
+      let cut = Math.max(rest.lastIndexOf(", ", 190), rest.lastIndexOf("; ", 190));
+      if (cut < 60) cut = rest.lastIndexOf(" ", 190);
+      if (cut < 1) cut = 190;
+      out.push(rest.slice(0, cut + 1).trim());
+      rest = rest.slice(cut + 1).trim();
+    }
+    if (rest) out.push(rest);
+    return out;
+  }
+  const googleUrl = (t) => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-US&q=" + encodeURIComponent(t);
+
+  function speakGoogle(parts, rate, btn, onPart, run) {
+    const chunks = [];
+    parts.forEach((p, i) => chunkText(p).forEach((c) => chunks.push({ c, i })));
+    const speed = Math.min(1.2, Math.max(0.5, (rate || 0.95) + 0.05));
+    const make = (k) => {
+      const a = new Audio(googleUrl(chunks[k].c));
+      a.preload = "auto";
+      a.playbackRate = speed;
+      a.defaultPlaybackRate = speed;
+      return a;
+    };
+    let k = 0;
+    let nextAudio = chunks.length ? make(0) : null;
+    const finish = () => {
+      if (run !== speechRun) return;
+      if (btn) btn.classList.remove("playing");
+      if (onPart) onPart(-1);
+    };
+    const step = () => {
+      if (run !== speechRun) return;
+      if (k >= chunks.length) { finish(); return; }
+      const { i } = chunks[k];
+      if (onPart && (k === 0 || chunks[k - 1].i !== i)) onPart(i);
+      const a = nextAudio;
+      currentAudio = a;
+      nextAudio = k + 1 < chunks.length ? make(k + 1) : null; // load the next piece while this one plays
+      let failed = false;
+      const fail = () => {
+        if (failed || run !== speechRun) return;
+        failed = true;
+        // Google's voice is not reachable here: use the device voice for the rest.
+        googleFailed = true;
+        showNote("تعذّر الوصول إلى صوت Google الآن، فاستُخدم صوت جهازك. للحصول على صوت أوضح افتح الموقع في متصفح Edge أو Chrome.");
+        speakDevice(parts.slice(i), rate, btn, onPart ? (j) => onPart(j < 0 ? -1 : j + i) : null, run);
+      };
+      a.onended = () => { k++; step(); };
+      a.onerror = fail;
+      a.playbackRate = speed;
+      const p = a.play();
+      if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") finish(); else fail(); });
+    };
+    step();
+  }
+
+  function speakDevice(parts, rate, btn, onPart, run) {
     if (!hasTTS) {
       showNote("المتصفح لا يدعم النطق الصوتي. جرّب Chrome أو Safari.");
+      if (btn) btn.classList.remove("playing");
       return;
     }
-    stopAll();
-    const run = speechRun;
     if (!usVoice) loadVoices();
-    const parts = Array.isArray(text) ? text : [text];
-    if (btn) btn.classList.add("playing");
     parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       u.lang = usVoice ? usVoice.lang : "en-US";
@@ -124,6 +184,17 @@
       }
       speechSynthesis.speak(u);
     });
+  }
+
+  // text can be a string or an array of sentences. onPart(i) is called as each part starts (-1 at the end).
+  function speak(text, rate, btn, onPart) {
+    stopAll();
+    const run = speechRun;
+    const parts = (Array.isArray(text) ? text : [text]).filter((p) => p && String(p).trim());
+    if (!parts.length) return;
+    if (btn) btn.classList.add("playing");
+    if (voiceMode === "google" && !googleFailed) speakGoogle(parts, rate, btn, onPart, run);
+    else speakDevice(parts, rate, btn, onPart, run);
   }
 
   /* ---------- Dictionary (free API): real recordings, IPA, definitions ---------- */
@@ -777,7 +848,7 @@
 
   document.addEventListener("click", (ev) => {
     const t = ev.target;
-    const tab = t.closest(".tab");
+    const tab = t.closest("[data-tab]");
     if (tab) { showTab(tab.dataset.tab); return; }
 
     const w = t.closest(".w");
