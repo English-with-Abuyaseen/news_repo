@@ -10,7 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="World News English">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <header class="top">
@@ -22,6 +25,7 @@
       <div class="controls">
         <select id="dateSelect" aria-label="اختر التاريخ"></select>
         <select id="voiceSelect" aria-label="اختر الصوت" title="اختر الصوت"></select>
+        <button id="installBtn" class="install-btn" hidden>📥 ثبّت على سطح المكتب</button>
         <label class="toggle">
           <input type="checkbox" id="toggleAr" checked>
           <span>الترجمة</span>
@@ -105,6 +109,6 @@
   <div id="printArea" class="print-area"></div>
   <div id="toast" class="toast" role="status"></div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

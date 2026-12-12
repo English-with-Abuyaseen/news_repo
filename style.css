@@ -230,3 +230,5 @@ body.shadow-on { padding-bottom: 300px; }
   .p-ctx { font-size: 9.5pt; color: #444; }
   .p-note { font-size: 9pt; color: #777; margin-top: 14px; }
 }
+.install-btn { font: inherit; font-size: .88rem; font-weight: 700; border: 0; border-radius: 99px; padding: 6px 12px; background: #fff; color: var(--ink); cursor: pointer; }
+.install-btn[hidden] { display: none; }

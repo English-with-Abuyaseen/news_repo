@@ -1475,6 +1475,24 @@
     }
   }
 
+  /* ---------- Install as a desktop/phone app ---------- */
+  let installEvt = null;
+  const installBtn = $("#installBtn");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    installEvt = e;
+    installBtn.hidden = false;
+  });
+  installBtn.addEventListener("click", async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    const choice = await installEvt.userChoice;
+    if (choice.outcome === "accepted") toast("تم التثبيت ✓ ستجد الأيقونة على سطح المكتب وفي قائمة البرامج");
+    installEvt = null;
+    installBtn.hidden = true;
+  });
+  window.addEventListener("appinstalled", () => { installBtn.hidden = true; });
+
   saveWords();
   (async function init() {
     const startTab = location.hash === "#live" ? "live" : location.hash === "#academic" ? "academic" : store.get("tab", "lessons");
