@@ -475,12 +475,42 @@
     { id: "g-biz", name: "Guardian · اقتصاد", type: "guardian", section: "business", rss: "https://www.theguardian.com/uk/business/rss" },
     { id: "g-sport", name: "Guardian · رياضة", type: "guardian", section: "sport", rss: "https://www.theguardian.com/uk/sport/rss" },
     { id: "aje", name: "Al Jazeera", type: "rss", url: "https://www.aljazeera.com/xml/rss/all.xml", summaryOnly: true },
-    { id: "npr", name: "NPR · العالم", type: "rss", url: "https://feeds.npr.org/1004/rss.xml" }
+    { id: "npr", name: "NPR · العالم", type: "rss", url: "https://feeds.npr.org/1004/rss.xml" },
+
+    // American academic articles (group "academic"): written or published by US scholars and universities, updated daily.
+    { id: "conv", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "الأحدث", type: "rss", url: "https://theconversation.com/us/articles.atom" },
+    { id: "conv-edu", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "تعليم", type: "rss", url: "https://theconversation.com/us/education/articles.atom" },
+    { id: "conv-health", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "صحة", type: "rss", url: "https://theconversation.com/us/health/articles.atom" },
+    { id: "conv-tech", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "علوم وتقنية", type: "rss", url: "https://theconversation.com/us/technology/articles.atom" },
+    { id: "conv-env", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "بيئة", type: "rss", url: "https://theconversation.com/us/environment/articles.atom" },
+    { id: "conv-biz", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "اقتصاد", type: "rss", url: "https://theconversation.com/us/business/articles.atom" },
+    { id: "conv-pol", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "سياسة ومجتمع", type: "rss", url: "https://theconversation.com/us/politics/articles.atom" },
+    { id: "conv-arts", group: "academic", brand: "The Conversation — مقالات أساتذة الجامعات", name: "ثقافة", type: "rss", url: "https://theconversation.com/us/arts/articles.atom" },
+    { id: "sciam", group: "academic", brand: "جامعات ومؤسسات علمية أمريكية", name: "Scientific American", type: "rss", url: "http://rss.sciam.com/ScientificAmerican-Global" },
+    { id: "harvard", group: "academic", brand: "جامعات ومؤسسات علمية أمريكية", name: "Harvard Gazette", type: "rss", url: "https://news.harvard.edu/gazette/feed/" },
+    { id: "mit", group: "academic", brand: "جامعات ومؤسسات علمية أمريكية", name: "MIT News", type: "rss", url: "https://news.mit.edu/rss/feed" },
+    { id: "smithsonian", group: "academic", brand: "جامعات ومؤسسات علمية أمريكية", name: "Smithsonian", type: "rss", url: "https://www.smithsonianmag.com/rss/latest_articles/" },
+    { id: "nih", group: "academic", brand: "جامعات ومؤسسات علمية أمريكية", name: "NIH · الصحة الأمريكية", type: "rss", url: "https://www.nih.gov/news-releases/feed.xml" }
   ];
+  SOURCES.forEach((x) => { if (!x.group) x.group = "news"; });
+  const SOURCE_NAMES = { conv: "The Conversation", "conv-edu": "The Conversation", "conv-health": "The Conversation",
+    "conv-tech": "The Conversation", "conv-env": "The Conversation", "conv-biz": "The Conversation",
+    "conv-pol": "The Conversation", "conv-arts": "The Conversation" };
+  const GROUP_HINT = {
+    news: "أخبار حقيقية تتجدّد تلقائيًا من مواقع الأخبار العالمية، بلغتها الأصلية. الترجمة هنا آلية.",
+    academic: "مقالات يكتبها أساتذة وباحثون في الجامعات الأمريكية، بلغة أكاديمية واضحة، وتتجدّد يوميًا. مناسبة لتعلّم مفردات أعلى مستوى. الترجمة هنا آلية."
+  };
   const liveEl = $("#live");
   const feedCache = {};
-  let liveSource = store.get("liveSource", "g-world");
-  if (!SOURCES.some((s) => s.id === liveSource)) liveSource = SOURCES[0].id;
+  let liveGroup = "news";
+  const groupSource = {
+    news: store.get("liveSource", "g-world"),
+    academic: store.get("liveSource_academic", "conv")
+  };
+  ["news", "academic"].forEach((g) => {
+    if (!SOURCES.some((x) => x.id === groupSource[g] && x.group === g)) groupSource[g] = SOURCES.find((x) => x.group === g).id;
+  });
+  let liveSource = groupSource.news;
   let liveItems = [];
   let liveArticle = null;   // {item, sentences}
   let liveScroll = 0;
@@ -592,16 +622,22 @@
       try { return await loadGuardian(src); }
       catch (e) { return loadRSS(src.rss, "The Guardian"); } // shared key busy: fall back to the RSS summaries
     }
-    return loadRSS(src.url, src.name.split(" · ")[0]);
+    return loadRSS(src.url, SOURCE_NAMES[src.id] || src.name.split(" · ")[0]);
   }
 
   function renderSrcChips() {
-    $("#srcChips").innerHTML = SOURCES.map((s) =>
-      `<button class="src-chip${s.id === liveSource ? " on" : ""}" data-src="${s.id}">${esc(s.name)}</button>`).join("");
+    $("#liveHint").textContent = GROUP_HINT[liveGroup];
+    const chip = (x) => `<button class="src-chip${x.id === liveSource ? " on" : ""}" data-src="${x.id}">${esc(x.name)}</button>`;
+    const list = SOURCES.filter((x) => x.group === liveGroup);
+    const brands = [];
+    list.forEach((x) => { if (!brands.includes(x.brand)) brands.push(x.brand); });
+    $("#srcChips").innerHTML = brands.map((b) =>
+      (b ? `<div class="src-brand">${esc(b)}</div>` : "") + `<div class="src-row">${list.filter((x) => x.brand === b).map(chip).join("")}</div>`).join("");
   }
   async function showLive(id, force) {
     liveSource = id;
-    store.set("liveSource", id);
+    groupSource[liveGroup] = id;
+    store.set(liveGroup === "news" ? "liveSource" : "liveSource_academic", id);
     liveArticle = null;
     renderSrcChips();
     const src = SOURCES.find((s) => s.id === id);
@@ -645,10 +681,14 @@
             <div class="ar-line" data-tr="${esc(s)}"></div>
           </div>`;
   }
+  const minutesAr = (n) => n === 1 ? "دقيقة" : n === 2 ? "دقيقتين" : n <= 10 ? `${n} دقائق` : `${n} دقيقة`;
   function renderLiveBody(sentences, note) {
     liveArticle.sentences = sentences;
     const box = $("#liveBody", liveEl);
     if (!box) return;
+    const wc = sentences.join(" ").split(/\s+/).length;
+    const rt = $("#readTime", liveEl);
+    if (rt && !note && wc > 80) rt.textContent = `${wc.toLocaleString("en-US")} كلمة · قراءة نحو ${minutesAr(Math.max(1, Math.round(wc / 180)))}`;
     box.innerHTML = sentences.map(sentenceHtml).join("") + (note ? `<div class="live-note">${note}</div>` : "");
     observeTr(box);
   }
@@ -666,7 +706,7 @@
       <button class="back" data-liveback="1">→ رجوع إلى قائمة الأخبار</button>
       <article class="article">
         ${a.img ? `<img class="art-img" src="${esc(a.img)}" alt="" onerror="this.remove()">` : ""}
-        <div class="meta"><span class="tag">${esc(a.source)}${when ? " · " + esc(when) : ""}</span></div>
+        <div class="meta"><span class="tag">${esc(a.source)}${when ? " · " + esc(when) : ""}</span><span class="read-time" id="readTime"></span></div>
         <h2 class="title-en">${renderEnglish(a.title, false)}</h2>
         <p class="title-ar ar-line" data-tr="${esc(a.title)}"></p>
         <div class="article-actions" style="margin:0 0 6px">
@@ -1159,12 +1199,18 @@
     stopAll();
     closeCard();
     currentTab = tab;
-    ["lessons", "live", "vocab"].forEach((t) => { $("#view-" + t).hidden = t !== tab; });
+    const view = tab === "academic" ? "live" : tab;
+    ["lessons", "live", "vocab"].forEach((t) => { $("#view-" + t).hidden = t !== view; });
     $$(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
     document.body.classList.toggle("not-lessons", tab !== "lessons");
-    if (tab === "live") {
-      if (!liveItems.length) showLive(liveSource);
-      else if (liveArticle) closeLive();
+    if (view === "live") {
+      const group = tab === "academic" ? "academic" : "news";
+      if (group !== liveGroup || !liveItems.length) {
+        liveGroup = group;
+        liveItems = [];
+        liveArticle = null;
+        showLive(groupSource[group]);
+      } else if (liveArticle) closeLive();
     }
     if (tab === "vocab") renderVocab();
     if (tab === "lessons") markSaved();
@@ -1273,7 +1319,7 @@
   overlay.addEventListener("click", closeCard);
   $("#closeCard").addEventListener("click", closeCard);
   window.addEventListener("popstate", () => {
-    if (currentTab === "live" && liveArticle) closeLive();
+    if ((currentTab === "live" || currentTab === "academic") && liveArticle) closeLive();
   });
 
   function applyArToggle() {
@@ -1318,7 +1364,7 @@
 
   saveWords();
   (async function init() {
-    const startTab = location.hash === "#live" ? "live" : store.get("tab", "lessons");
+    const startTab = location.hash === "#live" ? "live" : location.hash === "#academic" ? "academic" : store.get("tab", "lessons");
     try {
       const { dates } = await getIndex();
       dateSelect.innerHTML = dates.map((d) => `<option value="${d}">${formatDate(d)}</option>`).join("");

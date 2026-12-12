@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="World News English">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <header class="top">
@@ -29,8 +29,9 @@
       </div>
     </div>
     <nav class="wrap tabs" aria-label="الأقسام">
-      <button class="tab on" data-tab="lessons">📘 دروس اليوم</button>
-      <button class="tab" data-tab="live">🌍 أخبار حيّة</button>
+      <button class="tab on" data-tab="lessons">📘 الدروس</button>
+      <button class="tab" data-tab="live">🌍 أخبار</button>
+      <button class="tab" data-tab="academic">🎓 أكاديمي</button>
       <button class="tab" data-tab="vocab">⭐ كلماتي <span class="count" id="wordCount" hidden>0</span></button>
     </nav>
   </header>
@@ -39,15 +40,18 @@
     <p id="voiceNote" class="voice-note" hidden></p>
 
     <section id="view-lessons">
-      <button class="more-news" data-tab="live">🌍 تريد أخبارًا أكثر؟ اختر من قوائم أخبار BBC وGuardian وAl Jazeera وNPR ←</button>
+      <div class="more-row">
+        <button class="more-news" data-tab="live">🌍 أخبار حيّة من CNN وBBC وGuardian وغيرها ←</button>
+        <button class="more-news" data-tab="academic">🎓 مقالات أكاديمية أمريكية تتجدّد يوميًا ←</button>
+      </div>
       <p class="hint">اضغط على أي كلمة لمعرفة معناها ونطقها وأمثلة عليها. الكلمات <mark class="vocab-sample">المظلّلة</mark> هي كلمات اليوم المهمة.</p>
       <div id="articles"></div>
     </section>
 
     <section id="view-live" hidden>
-      <p class="hint">أخبار حقيقية تتجدّد تلقائيًا من مواقع الأخبار العالمية، بلغتها الأصلية. الترجمة هنا آلية.</p>
+      <p class="hint" id="liveHint"></p>
       <div class="src-box">
-        <h3>اختر قائمة الأخبار:</h3>
+        <h3>اختر القائمة:</h3>
         <div class="src-chips" id="srcChips"></div>
       </div>
       <div id="live"></div>
@@ -100,6 +104,6 @@
   </section>
   <div id="toast" class="toast" role="status"></div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
