@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="World News English">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
   <header class="top">
@@ -68,8 +68,38 @@
     <button class="close" id="closeCard" aria-label="إغلاق">×</button>
     <div id="cardBody"></div>
   </section>
+  <!-- Shadowing bar -->
+  <section id="shadowBar" class="shadow-bar" hidden aria-live="polite">
+    <div class="wrap">
+      <div class="sh-top">
+        <strong>🎙️ شادوينغ <span id="shCount" class="sh-count"></span></strong>
+        <button id="shClose" class="sh-x" aria-label="إغلاق الشادوينغ">×</button>
+      </div>
+      <p id="shText" class="sh-text" dir="ltr"></p>
+      <div id="shStatus" class="sh-status"></div>
+      <div id="shResult"></div>
+      <div class="sh-controls">
+        <button id="shNext" class="icon-btn" title="الجملة التالية" aria-label="الجملة التالية">⏭</button>
+        <button id="shAgain" class="icon-btn" title="أعد هذه الجملة" aria-label="أعد هذه الجملة">🔁</button>
+        <button id="shPlay" class="icon-btn sh-main" title="إيقاف مؤقت / متابعة" aria-label="إيقاف مؤقت أو متابعة">⏸</button>
+        <button id="shPrev" class="icon-btn" title="الجملة السابقة" aria-label="الجملة السابقة">⏮</button>
+      </div>
+      <details class="sh-settings">
+        <summary>⚙️ إعدادات الشادوينغ</summary>
+        <div class="sh-grid">
+          <label>التكرار لكل جملة
+            <select id="shRepeat"><option value="1">مرة</option><option value="2">مرتان</option><option value="3">3 مرات</option></select></label>
+          <label>وقتك للتكرار
+            <select id="shPause"><option value="1">قصير</option><option value="1.5">متوسط</option><option value="2.2">طويل</option></select></label>
+          <label class="chk"><input type="checkbox" id="shSlow"> 🐢 سرعة بطيئة</label>
+          <label class="chk"><input type="checkbox" id="shRecord"> 🔴 سجّل صوتي وقيّم نطقي</label>
+          <label class="chk"><input type="checkbox" id="shBlind"> 🙈 أخفِ النص (استماع فقط)</label>
+        </div>
+      </details>
+    </div>
+  </section>
   <div id="toast" class="toast" role="status"></div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

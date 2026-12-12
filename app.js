@@ -57,20 +57,34 @@
     return s;
   }
 
-  // Voice options: "google" = Google's online voice (clear, natural), otherwise a device voice.
-  let voiceMode = "google";
-  try { voiceMode = localStorage.getItem("voiceURI") || "google"; } catch (e) {}
+  // Voice options (American English only):
+  //   "auto"   = the best American voice available: a natural Microsoft/Apple voice if the device has one, otherwise Google's
+  //   "google" = Google's online American voice
+  //   a voiceURI = a specific American voice installed on the device
+  let voiceMode = "auto";
+  try { voiceMode = localStorage.getItem("voiceURI") || "auto"; } catch (e) {}
   let googleFailed = false;
+  let naturalUS = null;
 
   function loadVoices() {
     const all = hasTTS ? speechSynthesis.getVoices() : [];
-    enVoices = all.filter((v) => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
-    usVoice = enVoices.find((v) => v.voiceURI === voiceMode) || enVoices[0] || null;
+    enVoices = all.filter((v) => /^en[-_]US/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
+    naturalUS = enVoices.find((v) => /natural|neural|online|premium|enhanced/i.test(v.name)) || null;
+    usVoice = enVoices.find((v) => v.voiceURI === voiceMode) || naturalUS || enVoices[0] || null;
     if (voiceSelect) {
-      voiceSelect.innerHTML = '<option value="google">🔊 صوت Google (الأوضح)</option>' +
-        enVoices.map((v, i) => `<option value="${i}">صوت الجهاز: ${esc(v.name)} (${esc(v.lang)})</option>`).join("");
-      voiceSelect.value = voiceMode === "google" || !usVoice || usVoice.voiceURI !== voiceMode ? "google" : String(enVoices.indexOf(usVoice));
+      voiceSelect.innerHTML =
+        `<option value="auto">🇺🇸 أمريكي: أفضل صوت متاح${naturalUS ? "" : " (Google)"}</option>` +
+        '<option value="google">🇺🇸 أمريكي: صوت Google</option>' +
+        enVoices.map((v, i) => `<option value="${i}">🇺🇸 ${esc(v.name.replace(/^Microsoft |\s*-\s*English \(United States\)| Online \(Natural\)/g, (m) => m.includes("Natural") ? " (طبيعي)" : ""))}</option>`).join("");
+      const idx = enVoices.findIndex((v) => v.voiceURI === voiceMode);
+      voiceSelect.value = voiceMode === "auto" || voiceMode === "google" ? voiceMode : idx >= 0 ? String(idx) : "auto";
     }
+  }
+  // Which engine to use right now: "google" or a device voice object.
+  function currentEngine() {
+    if (voiceMode === "google") return googleFailed && usVoice ? usVoice : "google";
+    if (voiceMode === "auto") return naturalUS || (googleFailed && usVoice ? usVoice : "google");
+    return enVoices.find((v) => v.voiceURI === voiceMode) || (googleFailed && usVoice ? usVoice : "google");
   }
   if (hasTTS) {
     loadVoices();
@@ -81,13 +95,9 @@
   }
   if (voiceSelect) {
     voiceSelect.addEventListener("change", () => {
-      if (voiceSelect.value === "google") {
-        voiceMode = "google";
-        googleFailed = false;
-      } else {
-        usVoice = enVoices[Number(voiceSelect.value)] || usVoice;
-        voiceMode = usVoice ? usVoice.voiceURI : "google";
-      }
+      const v = voiceSelect.value;
+      voiceMode = v === "auto" || v === "google" ? v : (enVoices[Number(v)] || {}).voiceURI || "auto";
+      googleFailed = false;
       try { localStorage.setItem("voiceURI", voiceMode); } catch (e) {}
       showNote("");
       speak("Hello! This is how I sound. Welcome to World News English.", 0.95);
@@ -162,17 +172,18 @@
     step();
   }
 
-  function speakDevice(parts, rate, btn, onPart, run) {
+  function speakDevice(parts, rate, btn, onPart, run, voice) {
     if (!hasTTS) {
       showNote("المتصفح لا يدعم النطق الصوتي. جرّب Chrome أو Safari.");
       if (btn) btn.classList.remove("playing");
       return;
     }
-    if (!usVoice) loadVoices();
+    if (!enVoices.length) loadVoices();
+    const vc = voice || usVoice;
     parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
-      u.lang = usVoice ? usVoice.lang : "en-US";
-      if (usVoice) u.voice = usVoice;
+      u.lang = "en-US";
+      if (vc) u.voice = vc;
       u.rate = rate || 0.95;
       if (onPart) u.onstart = () => { if (run === speechRun) onPart(i); };
       if (i === parts.length - 1) {
@@ -193,8 +204,9 @@
     const parts = (Array.isArray(text) ? text : [text]).filter((p) => p && String(p).trim());
     if (!parts.length) return;
     if (btn) btn.classList.add("playing");
-    if (voiceMode === "google" && !googleFailed) speakGoogle(parts, rate, btn, onPart, run);
-    else speakDevice(parts, rate, btn, onPart, run);
+    const engine = currentEngine();
+    if (engine === "google") speakGoogle(parts, rate, btn, onPart, run);
+    else speakDevice(parts, rate, btn, onPart, run, engine);
   }
 
   /* ---------- Dictionary (free API): real recordings, IPA, definitions ---------- */
@@ -214,7 +226,7 @@
     if (!data) return null;
     const list = [];
     data.forEach((e) => (e.phonetics || []).forEach((p) => p.audio && list.push(p.audio)));
-    const url = list.find((a) => /-us\.mp3/i.test(a)) || list.find((a) => /-uk\.mp3/i.test(a)) || list[0] || null;
+    const url = list.find((a) => /-us\.mp3/i.test(a)) || null; // American recordings only
     return url ? url.replace(/^\/\//, "https://") : null;
   }
   function dictIpa(data) {
@@ -438,6 +450,7 @@
           <div class="article-actions">
             <button class="btn primary" data-readall="${ai}">▶ استمع للخبر كاملًا</button>
             <button class="btn" data-readall="${ai}" data-slow="1">🐢 ببطء</button>
+            <button class="btn shadow-btn" data-shadow="${ai}">🎙️ شادوينغ</button>
             ${a.source ? `<a class="source" href="${esc(a.source)}" target="_blank" rel="noopener">المصدر: ${esc(host)}</a>` : ""}
           </div>
           ${chips ? `<div class="words"><h3>كلمات الخبر</h3><div class="chips">${chips}</div></div>` : ""}
@@ -659,6 +672,7 @@
         <div class="article-actions" style="margin:0 0 6px">
           <button class="btn primary" data-liveread="1">▶ استمع للخبر كاملًا</button>
           <button class="btn" data-liveread="1" data-slow="1">🐢 ببطء</button>
+          <button class="btn shadow-btn" data-shadow="live">🎙️ شادوينغ</button>
         </div>
         <div id="liveBody"></div>
         <div class="article-actions">
@@ -693,6 +707,7 @@
       });
   }
   function closeLive() {
+    stopShadowing();
     stopAll();
     liveArticle = null;
     renderLiveList();
@@ -919,9 +934,228 @@
     renderFlash();
   }
 
+  /* ---------- Shadowing: listen → repeat → (hear yourself, see your score) ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  const shSet = Object.assign({ repeat: 1, pause: 1.5, slow: false, record: true, blind: false }, store.get("shadowSettings", {}));
+  const saveShSet = () => store.set("shadowSettings", shSet);
+  let sh = null;         // {sentences, els, i, token, paused, stream}
+  let srBroken = false;  // speech recognition not available here (blocked or offline)
+  const shBar = $("#shadowBar");
+
+  // Speak and resolve with the time it took (ms), so the pause can match the sentence length.
+  function speakP(text, rate) {
+    return new Promise((res) => {
+      const t0 = performance.now();
+      let done = false;
+      speak(text, rate, null, (i) => { if (i === -1 && !done) { done = true; res(performance.now() - t0); } });
+    });
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const alive = (tok) => sh && sh.token === tok && !sh.paused;
+
+  function startRecorder() {
+    if (!shSet.record || !sh.stream || !window.MediaRecorder) return null;
+    const chunks = [];
+    let rec;
+    try { rec = new MediaRecorder(sh.stream); } catch (e) { return null; }
+    rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    rec.start();
+    return {
+      stop: () => new Promise((res) => {
+        rec.onstop = () => res(chunks.length ? new Blob(chunks, { type: rec.mimeType || "audio/webm" }) : null);
+        try { rec.stop(); } catch (e) { res(null); }
+      })
+    };
+  }
+  function startRecognition() {
+    if (!SR || srBroken) return null;
+    const r = new SR();
+    r.lang = "en-US";
+    r.continuous = true;
+    r.interimResults = false;
+    let text = "";
+    let ended = false;
+    let endRes = null;
+    r.onresult = (e) => {
+      text = Array.from(e.results).map((x) => x[0].transcript).join(" ");
+    };
+    r.onerror = (e) => { if (/not-allowed|service-not-allowed|network|audio-capture/.test(e.error)) srBroken = true; };
+    r.onend = () => { ended = true; if (endRes) endRes(text); };
+    try { r.start(); } catch (e) { return null; }
+    return {
+      stop: () => new Promise((res) => {
+        if (ended) return res(text);
+        endRes = res;
+        try { r.stop(); } catch (e) { res(text); }
+        setTimeout(() => res(text), 2500);
+      })
+    };
+  }
+  function playBlob(blob, tok) {
+    return new Promise((res) => {
+      const a = new Audio(URL.createObjectURL(blob));
+      currentAudio = a;
+      a.onended = a.onerror = () => { URL.revokeObjectURL(a.src); res(); };
+      const iv = setInterval(() => { if (!alive(tok)) { clearInterval(iv); a.pause(); res(); } }, 200);
+      a.addEventListener("ended", () => clearInterval(iv));
+      a.play().catch(() => res());
+    });
+  }
+
+  // Word-by-word comparison (longest common subsequence) of what was said with the sentence.
+  const words = (s) => String(s).toLowerCase().replace(/[’']/g, "'").match(/[a-z0-9']+/g) || [];
+  function scoreHtml(sentence, heard) {
+    const target = String(sentence).split(/\s+/).filter(Boolean);
+    const tw = target.map((w) => (words(w)[0] || ""));
+    const hw = words(heard);
+    const n = tw.length, m = hw.length;
+    const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      dp[i][j] = tw[i] && tw[i] === hw[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    const ok = new Array(n).fill(false);
+    for (let i = 0, j = 0; i < n && j < m;) {
+      if (tw[i] && tw[i] === hw[j]) { ok[i] = true; i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+    }
+    const counted = tw.filter(Boolean).length || 1;
+    const pct = Math.round(100 * ok.filter((x, i) => x && tw[i]).length / counted);
+    const face = pct >= 85 ? "🌟 ممتاز" : pct >= 60 ? "👍 جيد" : "💪 حاول مرة أخرى";
+    return `<div class="sh-score"><b>${face}: ${pct}%</b>
+      <div class="sh-words" dir="ltr">${target.map((w, i) => `<span class="${!tw[i] || ok[i] ? "ok" : "miss"}">${esc(w)}</span>`).join(" ")}</div>
+      <div class="sh-heard" dir="ltr">سمعتك تقول: “${esc(heard || "…")}”</div></div>`;
+  }
+
+  function shStatus(kind, ms) {
+    const st = $("#shStatus");
+    if (kind === "listen") st.innerHTML = '<span class="sh-pill listen">🔊 استمع…</span>';
+    else if (kind === "turn") {
+      st.innerHTML = `<span class="sh-pill turn">🗣️ دورك! كرّر الجملة الآن${shSet.record ? " 🔴" : ""}</span><div class="sh-progress"><i style="animation-duration:${ms}ms"></i></div>`;
+    } else if (kind === "play") st.innerHTML = '<span class="sh-pill play">🎧 هذا صوتك</span>';
+    else if (kind === "paused") st.innerHTML = '<span class="sh-pill">⏸ متوقف مؤقتًا</span>';
+    else if (kind === "done") st.innerHTML = '<span class="sh-pill done">🎉 أحسنت! انتهى الخبر</span>';
+  }
+  function shRenderSentence() {
+    const i = sh.i;
+    $("#shCount").textContent = `الجملة ${Math.min(i + 1, sh.sentences.length)} من ${sh.sentences.length}`;
+    $("#shText").textContent = sh.sentences[i] || "";
+    $("#shText").classList.toggle("blind", shSet.blind);
+    $("#shResult").innerHTML = "";
+    sh.els.forEach((e, k) => e && e.classList.toggle("shadowing", k === i));
+    if (sh.els[i]) sh.els[i].scrollIntoView({ block: "center", behavior: "smooth" });
+    $("#shPlay").textContent = sh.paused ? "▶" : "⏸";
+  }
+
+  async function shLoop(tok) {
+    while (alive(tok) && sh.i < sh.sentences.length) {
+      shRenderSentence();
+      const sentence = sh.sentences[sh.i];
+      for (let r = 0; r < shSet.repeat; r++) {
+        if (!alive(tok)) return;
+        shStatus("listen");
+        const dur = await speakP(sentence, shSet.slow ? 0.7 : 0.95);
+        if (!alive(tok)) return;
+        const pauseMs = Math.round(Math.max(1500, dur * shSet.pause) + 400);
+        const rec = startRecorder();
+        const recog = startRecognition();
+        shStatus("turn", pauseMs);
+        await sleep(pauseMs);
+        const blob = rec ? await rec.stop() : null;
+        const heard = recog ? await recog.stop() : null;
+        if (!alive(tok)) return;
+        if (heard !== null && !srBroken) {
+          $("#shResult").innerHTML = heard.trim() ? scoreHtml(sentence, heard)
+            : '<div class="sh-score">🤔 لم أسمع صوتك. تكلّم بصوت أوضح، وتأكد أن الميكروفون يعمل.</div>';
+        }
+        if (blob) { shStatus("play"); await playBlob(blob, tok); if (!alive(tok)) return; await sleep(300); }
+      }
+      if (!alive(tok)) return;
+      sh.i++;
+    }
+    if (alive(tok)) {
+      sh.els.forEach((e) => e && e.classList.remove("shadowing"));
+      shStatus("done");
+      $("#shPlay").textContent = "↺";
+      sh.finished = true;
+    }
+  }
+  function shRestart() {
+    if (!sh) return;
+    sh.token++;
+    sh.paused = false;
+    sh.finished = false;
+    stopAll();
+    shLoop(sh.token);
+  }
+
+  async function startShadowing(sentences, els) {
+    stopShadowing();
+    if (!sentences.length) return;
+    sh = { sentences, els, i: 0, token: 0, paused: false, stream: null };
+    shBar.hidden = false;
+    document.body.classList.add("shadow-on");
+    $("#shRepeat").value = String(shSet.repeat);
+    $("#shPause").value = String(shSet.pause);
+    $("#shSlow").checked = shSet.slow;
+    $("#shRecord").checked = shSet.record;
+    $("#shBlind").checked = shSet.blind;
+    $("#shResult").innerHTML = "";
+    if (shSet.record) await getMic();
+    if (sh) shRestart();
+  }
+  async function getMic() {
+    if (!sh || sh.stream) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { shSet.record = false; $("#shRecord").checked = false; return; }
+    try {
+      sh.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      shSet.record = false;
+      $("#shRecord").checked = false;
+      toast("لم يُسمح بالميكروفون، فسيعمل الشادوينغ بدون تسجيل");
+    }
+  }
+  function stopShadowing() {
+    if (!sh) return;
+    sh.token++;
+    stopAll();
+    if (sh.stream) sh.stream.getTracks().forEach((t) => t.stop());
+    sh.els.forEach((e) => e && e.classList.remove("shadowing"));
+    sh = null;
+    shBar.hidden = true;
+    document.body.classList.remove("shadow-on");
+  }
+  function shGo(i) {
+    if (!sh) return;
+    sh.i = Math.max(0, Math.min(sh.sentences.length - 1, i));
+    shRestart();
+  }
+
+  shBar.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b || !sh) return;
+    if (b.id === "shClose") stopShadowing();
+    else if (b.id === "shPrev") shGo(sh.i - 1);
+    else if (b.id === "shNext") shGo(sh.i + 1);
+    else if (b.id === "shAgain") shGo(sh.i);
+    else if (b.id === "shPlay") {
+      if (sh.finished) { shGo(0); return; }
+      if (sh.paused) shRestart();
+      else { sh.paused = true; sh.token++; stopAll(); shStatus("paused"); $("#shPlay").textContent = "▶"; }
+    }
+  });
+  shBar.addEventListener("change", async (ev) => {
+    const t = ev.target;
+    if (t.id === "shRepeat") shSet.repeat = Number(t.value);
+    if (t.id === "shPause") shSet.pause = Number(t.value);
+    if (t.id === "shSlow") shSet.slow = t.checked;
+    if (t.id === "shBlind") { shSet.blind = t.checked; $("#shText").classList.toggle("blind", shSet.blind); }
+    if (t.id === "shRecord") { shSet.record = t.checked; if (t.checked) await getMic(); }
+    saveShSet();
+  });
+
   /* ---------- Tabs ---------- */
   let currentTab = "lessons";
   function showTab(tab) {
+    stopShadowing();
     stopAll();
     closeCard();
     currentTab = tab;
@@ -981,6 +1215,19 @@
       const a = currentData.articles[Number(all.dataset.readall)];
       const text = [a.title + "."].concat(a.sentences.map((s) => s.en));
       speak(text, all.dataset.slow ? 0.7 : 0.95, all);
+      return;
+    }
+
+    const shb = t.closest("[data-shadow]");
+    if (shb) {
+      if (shb.dataset.shadow === "live") {
+        if (!liveArticle || !liveArticle.sentences.length) { toast("انتظر حتى يكتمل تحميل الخبر"); return; }
+        startShadowing(liveArticle.sentences.slice(), $$("#liveBody .sentence", liveEl));
+      } else {
+        const ai = Number(shb.dataset.shadow);
+        const art = shb.closest(".article");
+        startShadowing(currentData.articles[ai].sentences.map((x) => x.en), $$(".sentence", art));
+      }
       return;
     }
 
@@ -1059,6 +1306,7 @@
   }
 
   async function loadDate(date) {
+    stopShadowing();
     articlesEl.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
     try {
       renderDay(await getDay(date));
