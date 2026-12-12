@@ -451,6 +451,7 @@
             <button class="btn primary" data-readall="${ai}">▶ استمع للخبر كاملًا</button>
             <button class="btn" data-readall="${ai}" data-slow="1">🐢 ببطء</button>
             <button class="btn shadow-btn" data-shadow="${ai}">🎙️ شادوينغ</button>
+            <button class="btn" data-pdf="${ai}">📄 PDF</button>
             ${a.source ? `<a class="source" href="${esc(a.source)}" target="_blank" rel="noopener">المصدر: ${esc(host)}</a>` : ""}
           </div>
           ${chips ? `<div class="words"><h3>كلمات الخبر</h3><div class="chips">${chips}</div></div>` : ""}
@@ -713,6 +714,7 @@
           <button class="btn primary" data-liveread="1">▶ استمع للخبر كاملًا</button>
           <button class="btn" data-liveread="1" data-slow="1">🐢 ببطء</button>
           <button class="btn shadow-btn" data-shadow="live">🎙️ شادوينغ</button>
+          <button class="btn" data-pdf="live">📄 PDF</button>
         </div>
         <div id="liveBody"></div>
         <div class="article-actions">
@@ -901,6 +903,7 @@
       <div class="v-head"><h2>كلماتي (${myWords.length})</h2>
         <div class="v-actions">
           <button class="btn primary" data-review="1">🃏 راجع كلماتي</button>
+          <button class="btn" data-pdfwords="1">📄 PDF</button>
           <button class="btn" data-export="1">⬇ تصدير إلى Excel</button>
         </div></div>` +
       myWords.map((v, i) => `
@@ -1192,6 +1195,93 @@
     saveShSet();
   });
 
+  /* ---------- PDF: a clean printable page; the browser's "Save as PDF" keeps Arabic and English text intact ---------- */
+  let printCleanup = null;
+  function printHtml(html, title) {
+    if (printCleanup) printCleanup();
+    const area = $("#printArea");
+    area.innerHTML = html;
+    const oldTitle = document.title;
+    document.title = title; // becomes the PDF's file name
+    document.body.classList.add("printing");
+    // The print-only layout affects nothing on screen, so it can stay until printing is over.
+    const done = () => {
+      document.body.classList.remove("printing");
+      area.innerHTML = "";
+      document.title = oldTitle;
+      window.removeEventListener("afterprint", done);
+      printCleanup = null;
+    };
+    printCleanup = done;
+    window.addEventListener("afterprint", done);
+    setTimeout(() => window.print(), 300); // let fonts settle before the print dialog opens
+  }
+  const fileName = (s) => String(s).replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 80) || "article";
+  const withAr = () => toggleAr.checked;
+  function pdfHead(kind, source, when, link) {
+    return `<div class="p-brand">World News English · أخبار العالم بالإنجليزية</div>
+      <div class="p-meta">${esc(kind)}${source ? " · " + esc(source) : ""}${when ? " · " + esc(when) : ""}</div>
+      ${link ? `<div class="p-link" dir="ltr">${esc(link)}</div>` : ""}`;
+  }
+  function pdfSentences(pairs) {
+    return `<ol class="p-sents">${pairs.map((p) => `<li><div class="p-en" dir="ltr">${esc(p.en)}</div>${withAr() && p.ar ? `<div class="p-ar">${esc(p.ar)}</div>` : ""}</li>`).join("")}</ol>`;
+  }
+
+  function pdfLesson(ai) {
+    const a = currentData.articles[ai];
+    const vocab = Object.entries(a.vocab || {});
+    const html = `${pdfHead("درس اليوم", a.category_ar, formatDate(currentData.date || dateSelect.value), a.source)}
+      <h1 class="p-title" dir="ltr">${esc(a.title)}</h1>
+      ${withAr() ? `<h2 class="p-title-ar">${esc(a.title_ar)}</h2>` : ""}
+      ${pdfSentences(a.sentences)}
+      ${vocab.length ? `<h3 class="p-h">كلمات الدرس</h3>
+        <table class="p-table"><thead><tr><th>الكلمة</th><th>النطق</th><th>المعنى</th><th>مثال</th></tr></thead><tbody>
+        ${vocab.map(([k, e]) => `<tr><td dir="ltr"><b>${esc(k)}</b><br><small>${esc(e.pos || "")}</small></td>
+          <td><span dir="ltr">${esc(e.ipa || "")}</span><br>${esc(e.pron_ar || "")}</td><td>${esc(e.ar)}</td>
+          <td>${(e.examples || []).slice(0, 1).map((x) => `<div dir="ltr">${esc(x.en)}</div><div>${esc(x.ar)}</div>`).join("")}</td></tr>`).join("")}
+        </tbody></table>` : ""}`;
+    printHtml(html, fileName(a.title));
+  }
+
+  async function pdfLive(btn) {
+    if (!liveArticle || !liveArticle.sentences.length) { toast("انتظر حتى يكتمل تحميل الخبر"); return; }
+    const a = liveArticle.item;
+    const sents = liveArticle.sentences.slice();
+    let titleAr = "";
+    let ars = [];
+    if (withAr()) {
+      btn.disabled = true;
+      const label = btn.textContent;
+      let n = 0;
+      const tick = () => { btn.textContent = `⏳ تجهيز الترجمة ${Math.round(100 * n / (sents.length + 1))}%`; };
+      tick();
+      const tr = (s) => enqueue(() => translate(s)).catch(() => "").then((x) => { n++; tick(); return x; });
+      [titleAr, ...ars] = await Promise.all([tr(a.title), ...sents.map(tr)]);
+      btn.textContent = label;
+      btn.disabled = false;
+    }
+    const when = a.date ? (a.dateOnly ? formatDate(a.date.slice(0, 10)) : fmtTime(a.date)) : "";
+    const kind = liveGroup === "academic" ? "مقال أكاديمي" : "خبر";
+    const html = `${pdfHead(kind, a.source, when, a.link)}
+      <h1 class="p-title" dir="ltr">${esc(a.title)}</h1>
+      ${titleAr ? `<h2 class="p-title-ar">${esc(titleAr)}</h2>` : ""}
+      ${pdfSentences(sents.map((en, i) => ({ en, ar: ars[i] })))}
+      <p class="p-note">${withAr() ? "الترجمة العربية آلية. " : ""}النص من مصدره الأصلي، للاستخدام الشخصي في تعلّم اللغة.</p>`;
+    printHtml(html, fileName(a.title));
+  }
+
+  function pdfWords() {
+    if (!myWords.length) return;
+    const html = `${pdfHead("كلماتي", `${myWords.length} كلمة`, formatDate(new Date().toISOString().slice(0, 10)), "")}
+      <h1 class="p-title-ar">كلماتي المحفوظة</h1>
+      <table class="p-table"><thead><tr><th>#</th><th>الكلمة</th><th>النطق</th><th>المعنى</th><th>الجملة التي وردت فيها</th></tr></thead><tbody>
+      ${myWords.map((v, i) => `<tr><td>${i + 1}</td><td dir="ltr"><b>${esc(v.word)}</b></td>
+        <td><span dir="ltr">${esc(v.ipa || "")}</span>${v.pron_ar ? `<br>${esc(v.pron_ar)}` : ""}</td>
+        <td>${esc(v.ar || "")}</td><td dir="ltr" class="p-ctx">${esc(v.ctx || "")}</td></tr>`).join("")}
+      </tbody></table>`;
+    printHtml(html, "my-words");
+  }
+
   /* ---------- Tabs ---------- */
   let currentTab = "lessons";
   function showTab(tab) {
@@ -1264,6 +1354,13 @@
       return;
     }
 
+    const pdfb = t.closest("[data-pdf]");
+    if (pdfb) {
+      stopShadowing();
+      if (pdfb.dataset.pdf === "live") pdfLive(pdfb); else pdfLesson(Number(pdfb.dataset.pdf));
+      return;
+    }
+    if (t.closest("[data-pdfwords]")) { pdfWords(); return; }
     const shb = t.closest("[data-shadow]");
     if (shb) {
       if (shb.dataset.shadow === "live") {
