@@ -66,18 +66,33 @@
   let googleFailed = false;
   let naturalUS = null;
 
+  // Natural American male voices: Microsoft's online voices in Edge, and Apple's voices on Mac/iPhone.
+  const MALE = /\b(Andrew|Brian|Christopher|Eric|Guy|Roger|Steffan|Davis|Tony|Jason|Brandon|Jacob|Kai|Ryan|Alex|Aaron|Evan|Nathan|Tom|Fred|David|Mark|Ralph)\b/i;
+  const ROBOTIC = /\b(David|Mark|Fred|Ralph|Zira)\b/i; // old Windows/Mac voices that sound mechanical
+  const isMale = (v) => MALE.test(v.name);
+  const isNatural = (v) => /natural|neural|online|premium|enhanced/i.test(v.name) || /\b(Alex|Evan|Nathan|Aaron|Tom)\b/.test(v.name);
+  let naturalMale = null;
+
   function loadVoices() {
     const all = hasTTS ? speechSynthesis.getVoices() : [];
     enVoices = all.filter((v) => /^en[-_]US/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
-    naturalUS = enVoices.find((v) => /natural|neural|online|premium|enhanced/i.test(v.name)) || null;
+    naturalMale = ["Andrew", "Brian", "Christopher", "Guy", "Eric"].map((n) => enVoices.find((v) => v.name.includes(n) && isNatural(v))).find(Boolean) ||
+      enVoices.find((v) => isMale(v) && isNatural(v) && !ROBOTIC.test(v.name)) || null;
+    naturalUS = naturalMale || enVoices.find((v) => isNatural(v) && !ROBOTIC.test(v.name)) || null;
     usVoice = enVoices.find((v) => v.voiceURI === voiceMode) || naturalUS || enVoices[0] || null;
     if (voiceSelect) {
+      const label = (v) => `${isMale(v) ? "👨" : "👩"} ${v.name.replace(/^Microsoft |^Google /, "").replace(/\s*-\s*English \(United States\)/, "").replace(/ Online \(Natural\)/, " (طبيعي)")}`;
       voiceSelect.innerHTML =
-        `<option value="auto">🇺🇸 أمريكي: أفضل صوت متاح${naturalUS ? "" : " (Google)"}</option>` +
-        '<option value="google">🇺🇸 أمريكي: صوت Google</option>' +
-        enVoices.map((v, i) => `<option value="${i}">🇺🇸 ${esc(v.name.replace(/^Microsoft |\s*-\s*English \(United States\)| Online \(Natural\)/g, (m) => m.includes("Natural") ? " (طبيعي)" : ""))}</option>`).join("");
+        `<option value="auto">🇺🇸 ${naturalMale ? "👨 رجل أمريكي: " + esc(naturalMale.name.replace(/^Microsoft /, "").replace(/ Online \(Natural\).*/, "")) : "أمريكي: أفضل صوت متاح (Google)"}</option>` +
+        '<option value="google">🇺🇸 👩 امرأة أمريكية: Google</option>' +
+        enVoices.slice().sort((a, b) => (isMale(b) && isNatural(b)) - (isMale(a) && isNatural(a))).map((v) =>
+          `<option value="${enVoices.indexOf(v)}">🇺🇸 ${esc(label(v))}</option>`).join("");
       const idx = enVoices.findIndex((v) => v.voiceURI === voiceMode);
       voiceSelect.value = voiceMode === "auto" || voiceMode === "google" ? voiceMode : idx >= 0 ? String(idx) : "auto";
+    }
+    // Tell the user once how to get a natural male voice when this browser has none.
+    if (all.length && !naturalMale && !store.get("maleTipShown", false)) {
+      showNote('🎙️ تريد صوت <b>رجل أمريكي طبيعي</b>؟ افتح الموقع في متصفح <b>Microsoft Edge</b> (مجاني على ويندوز وأندرويد والآيفون)، وسيختار الموقع تلقائيًا صوت Andrew أو Guy الأمريكي. في Mac والآيفون (Safari) يمكنك تنزيل صوت Evan أو Nathan من: الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← English (US). <button class="retry" data-closetip="1">إخفاء</button>');
     }
   }
   // Which engine to use right now: "google" or a device voice object.
@@ -183,7 +198,7 @@
     parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       u.lang = "en-US";
-      if (vc) u.voice = vc;
+      if (vc) { try { u.voice = vc; } catch (e) {} }
       u.rate = rate || 0.95;
       if (onPart) u.onstart = () => { if (run === speechRun) onPart(i); };
       if (i === parts.length - 1) {
@@ -1343,6 +1358,7 @@
     }
     const wb = t.closest("[data-word]");
     if (wb) { sayWord(wb.dataset.word, wb); return; }
+    if (t.closest("[data-closetip]")) { store.set("maleTipShown", true); showNote(""); return; }
     const sp = t.closest("[data-speak]");
     if (sp) { speak(sp.dataset.speak, sp.dataset.slow ? 0.6 : 0.95, sp.classList.contains("icon-btn") ? sp : null); return; }
 
