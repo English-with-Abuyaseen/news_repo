@@ -1,8 +1,10 @@
-/* World News English — daily news with Arabic translation, pronunciation and word cards. */
+/* World News English — daily simplified lessons, live world news, Arabic translation,
+   pronunciation, word cards, and a saved-words list with review. */
 (function () {
   "use strict";
 
-  const $ = (s) => document.querySelector(s);
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const articlesEl = $("#articles");
   const dateSelect = $("#dateSelect");
   const toggleAr = $("#toggleAr");
@@ -14,7 +16,19 @@
   let activeWordEl = null;
 
   const esc = (s) =>
-    String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  let toastT;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove("on"), 2200);
+  }
 
   /* ---------- Speech (American English) ---------- */
   const hasTTS = "speechSynthesis" in window;
@@ -23,6 +37,7 @@
   let usVoice = null;
   let enVoices = [];
   let currentAudio = null;
+  let speechRun = 0;
 
   function showNote(html) {
     if (!voiceNote) return;
@@ -75,19 +90,22 @@
   }
 
   function stopAll() {
+    speechRun++;
     if (hasTTS) speechSynthesis.cancel();
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-    document.querySelectorAll(".playing").forEach((b) => b.classList.remove("playing"));
+    $$(".playing").forEach((b) => b.classList.remove("playing"));
+    $$(".sentence.reading").forEach((s) => s.classList.remove("reading"));
   }
 
   // text can be a string or an array of sentences (spoken one after another:
-  // long single utterances get cut off in Chrome).
-  function speak(text, rate, btn) {
+  // long single utterances get cut off in Chrome). onPart(i) is called as each part starts.
+  function speak(text, rate, btn, onPart) {
     if (!hasTTS) {
       showNote("المتصفح لا يدعم النطق الصوتي. جرّب Chrome أو Safari.");
       return;
     }
     stopAll();
+    const run = speechRun;
     if (!usVoice) loadVoices();
     const parts = Array.isArray(text) ? text : [text];
     if (btn) btn.classList.add("playing");
@@ -96,31 +114,50 @@
       u.lang = usVoice ? usVoice.lang : "en-US";
       if (usVoice) u.voice = usVoice;
       u.rate = rate || 0.95;
-      if (i === parts.length - 1 && btn) u.onend = u.onerror = () => btn.classList.remove("playing");
+      if (onPart) u.onstart = () => { if (run === speechRun) onPart(i); };
+      if (i === parts.length - 1) {
+        u.onend = u.onerror = () => {
+          if (run !== speechRun) return;
+          if (btn) btn.classList.remove("playing");
+          if (onPart) onPart(-1);
+        };
+      }
       speechSynthesis.speak(u);
     });
   }
 
-  /* ---------- Real human recordings for single words ----------
-     Uses the free Dictionary API (works on GitHub Pages; falls back to the
-     device voice anywhere it is blocked). */
-  const audioCache = {};
-  async function findRecording(word) {
+  /* ---------- Dictionary (free API): real recordings, IPA, definitions ---------- */
+  const dictCache = {};
+  function getDict(word) {
     const w = word.toLowerCase().trim();
-    if (!/^[a-z'-]+$/.test(w)) return null;
-    if (w in audioCache) return audioCache[w];
-    try {
-      const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w));
-      if (!r.ok) throw 0;
-      const data = await r.json();
-      const list = [];
-      data.forEach((e) => (e.phonetics || []).forEach((p) => p.audio && list.push(p.audio)));
-      const url = list.find((a) => /-us\.mp3/i.test(a)) || list.find((a) => /-uk\.mp3/i.test(a)) || list[0] || null;
-      audioCache[w] = url ? url.replace(/^\/\//, "https://") : null;
-    } catch (e) {
-      audioCache[w] = null;
+    if (!/^[a-z'-]+$/.test(w)) return Promise.resolve(null);
+    if (!(w in dictCache)) {
+      dictCache[w] = fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w))
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
     }
-    return audioCache[w];
+    return dictCache[w];
+  }
+  async function findRecording(word) {
+    const data = await getDict(word);
+    if (!data) return null;
+    const list = [];
+    data.forEach((e) => (e.phonetics || []).forEach((p) => p.audio && list.push(p.audio)));
+    const url = list.find((a) => /-us\.mp3/i.test(a)) || list.find((a) => /-uk\.mp3/i.test(a)) || list[0] || null;
+    return url ? url.replace(/^\/\//, "https://") : null;
+  }
+  function dictIpa(data) {
+    if (!data) return "";
+    for (const e of data) {
+      const us = (e.phonetics || []).find((p) => p.text && /-us\.mp3/i.test(p.audio || ""));
+      if (us) return us.text;
+    }
+    for (const e of data) {
+      if (e.phonetic) return e.phonetic;
+      const p = (e.phonetics || []).find((x) => x.text);
+      if (p) return p.text;
+    }
+    return "";
   }
   function playRecording(url, btn) {
     stopAll();
@@ -143,10 +180,86 @@
     return false;
   }
 
+  /* ---------- Machine translation (free) ---------- */
+  const trCache = new Map(Object.entries(store.get("trCache", {})));
+  let trSaveT;
+  function saveTr() {
+    clearTimeout(trSaveT);
+    trSaveT = setTimeout(() => store.set("trCache", Object.fromEntries(Array.from(trCache.entries()).slice(-1500))), 1000);
+  }
+  async function translate(text) {
+    text = String(text || "").trim();
+    if (!text) return "";
+    if (trCache.has(text)) return trCache.get(text);
+    let out = "";
+    try {
+      const r = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=" + encodeURIComponent(text));
+      if (!r.ok) throw new Error("gtx " + r.status);
+      const j = await r.json();
+      out = (j[0] || []).map((x) => x[0]).join("");
+    } catch (e) {
+      const r = await fetch("https://api.mymemory.translated.net/get?langpair=en%7Car&q=" + encodeURIComponent(text.slice(0, 480)));
+      const j = await r.json();
+      out = (j.responseData && j.responseData.translatedText) || "";
+      if (/MYMEMORY WARNING|QUERY LENGTH/i.test(out)) throw new Error("quota");
+    }
+    if (out) { trCache.set(text, out); saveTr(); }
+    return out;
+  }
+  // Small queue so a long list does not fire dozens of requests at once.
+  const queue = [];
+  let activeReq = 0;
+  function enqueue(fn) {
+    return new Promise((res, rej) => { queue.push({ fn, res, rej }); pump(); });
+  }
+  function pump() {
+    while (activeReq < 3 && queue.length) {
+      const job = queue.shift();
+      activeReq++;
+      job.fn().then(job.res, job.rej).finally(() => { activeReq--; pump(); });
+    }
+  }
+  const trObserver = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { trObserver.unobserve(e.target); fillTr(e.target); }
+      }), { rootMargin: "400px 0px" })
+    : null;
+  async function fillTr(el) {
+    if (el.dataset.done === "1" || el.dataset.busy === "1") return;
+    el.dataset.busy = "1";
+    if (!el.textContent) el.textContent = "…";
+    try {
+      el.textContent = await enqueue(() => translate(el.dataset.tr));
+      el.dataset.done = "1";
+    } catch (e) {
+      el.innerHTML = '<button class="retry">تعذّرت الترجمة، اضغط لإعادة المحاولة</button>';
+      el.querySelector("button").onclick = (ev) => { ev.stopPropagation(); el.textContent = ""; fillTr(el); };
+    } finally {
+      el.dataset.busy = "";
+    }
+  }
+  function observeTr(root) {
+    $$("[data-tr]", root).forEach((el) => (trObserver ? trObserver.observe(el) : fillTr(el)));
+  }
+
+  /* ---------- Saved words ---------- */
+  let myWords = store.get("myWords", []);
+  const savedKey = (w) => normalize(w);
+  const isSaved = (w) => myWords.some((x) => x.key === savedKey(w));
+  function saveWords() {
+    store.set("myWords", myWords);
+    const c = $("#wordCount");
+    c.textContent = myWords.length;
+    c.hidden = !myWords.length;
+  }
+  function markSaved() {
+    $$(".w").forEach((el) => el.classList.toggle("saved", isSaved(el.dataset.w)));
+  }
+
   /* ---------- Helpers ---------- */
 
   function normalize(w) {
-    return w.toLowerCase().replace(/[’]/g, "'").replace(/'s$/, "").replace(/^'+|'+$/g, "");
+    return String(w).toLowerCase().replace(/[’]/g, "'").replace(/'s$/, "").replace(/^'+|'+$/g, "");
   }
 
   function buildWordMap(articles) {
@@ -163,23 +276,61 @@
 
   function tokenize(sentence) {
     // Split into words and non-words, keep everything for display.
-    return sentence.split(/([A-Za-z][A-Za-z'’-]*)/).map((part, i) =>
+    return String(sentence).split(/([A-Za-z][A-Za-z'’-]*)/).map((part, i) =>
       i % 2 === 1 ? { word: part } : { text: part }
     );
   }
 
-  function renderEnglish(sentence) {
+  // highlight = mark the day's vocabulary (lessons only)
+  function renderEnglish(sentence, highlight) {
     return tokenize(sentence)
       .map((t) => {
         if (t.text !== undefined) return esc(t.text);
         const n = normalize(t.word);
-        const known = wordMap[n];
-        return `<span class="w${known ? " vocab" : ""}" data-w="${esc(t.word)}" tabindex="0" role="button">${esc(t.word)}</span>`;
+        const known = highlight !== false && wordMap[n];
+        return `<span class="w${known ? " vocab" : ""}${isSaved(t.word) ? " saved" : ""}" data-w="${esc(t.word)}" tabindex="0" role="button">${esc(t.word)}</span>`;
       })
       .join("");
   }
 
-  /* ---------- Rendering ---------- */
+  function fixText(t) {
+    return String(t || "").replace(/\s+/g, " ").replace(/([a-z0-9][.!?]["”’)]?)([A-Z“"])/g, "$1 $2").trim();
+  }
+  function splitSentences(t) {
+    if (!t) return [];
+    let parts;
+    if (window.Intl && Intl.Segmenter) {
+      parts = Array.from(new Intl.Segmenter("en", { granularity: "sentence" }).segment(t)).map((s) => s.segment.trim());
+    } else {
+      parts = (t.match(/[^.!?]+(?:[.!?]+["”’)]*|$)/g) || [t]).map((s) => s.trim());
+    }
+    const out = [];
+    parts.forEach((p) => {
+      if (!p) return;
+      const last = out[out.length - 1];
+      if (last && (last.length < 25 || /\b(Mr|Mrs|Ms|Dr|St|No|Gen|Sen|Rep|Prof|U\.S|U\.K)\.$/.test(last))) out[out.length - 1] = last + " " + p;
+      else out.push(p);
+    });
+    return out;
+  }
+  function stripHtml(html) {
+    if (!html) return "";
+    const doc = new DOMParser().parseFromString(String(html), "text/html");
+    return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  const timeFmt = (() => {
+    try { return new Intl.DateTimeFormat("ar-u-ca-gregory-nu-latn", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return null; }
+  })();
+  function fmtTime(d) {
+    if (!d || !timeFmt) return "";
+    let s = String(d);
+    if (/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(s)) s = s.replace(" ", "T") + "Z";
+    const t = new Date(s);
+    return isNaN(t) ? "" : timeFmt.format(t);
+  }
+
+  /* ---------- Rendering: daily lessons ---------- */
   function renderDay(data) {
     buildWordMap(data.articles);
     if (!data.articles.length) {
@@ -227,7 +378,171 @@
 
   let currentData = null;
 
+  /* ---------- Live news (BBC, The Guardian, Al Jazeera, NPR) ---------- */
+  const GUARDIAN_KEY = "test"; // free shared key; replace with your own free key from open-platform.theguardian.com
+  const SOURCES = [
+    { id: "g-world", name: "Guardian · العالم", type: "guardian", section: "world", rss: "https://www.theguardian.com/world/rss" },
+    { id: "bbc", name: "BBC · العالم", type: "rss", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
+    { id: "g-tech", name: "Guardian · تقنية", type: "guardian", section: "technology", rss: "https://www.theguardian.com/uk/technology/rss" },
+    { id: "bbc-tech", name: "BBC · تقنية", type: "rss", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
+    { id: "g-sci", name: "Guardian · علوم", type: "guardian", section: "science", rss: "https://www.theguardian.com/science/rss" },
+    { id: "bbc-health", name: "BBC · صحة", type: "rss", url: "https://feeds.bbci.co.uk/news/health/rss.xml" },
+    { id: "g-biz", name: "Guardian · اقتصاد", type: "guardian", section: "business", rss: "https://www.theguardian.com/uk/business/rss" },
+    { id: "g-sport", name: "Guardian · رياضة", type: "guardian", section: "sport", rss: "https://www.theguardian.com/uk/sport/rss" },
+    { id: "aje", name: "Al Jazeera", type: "rss", url: "https://www.aljazeera.com/xml/rss/all.xml" },
+    { id: "npr", name: "NPR · العالم", type: "rss", url: "https://feeds.npr.org/1004/rss.xml" }
+  ];
+  const liveEl = $("#live");
+  const feedCache = {};
+  let liveSource = store.get("liveSource", "g-world");
+  if (!SOURCES.some((s) => s.id === liveSource)) liveSource = SOURCES[0].id;
+  let liveItems = [];
+  let liveArticle = null;   // {item, sentences}
+  let liveScroll = 0;
+
+  async function loadGuardian(src) {
+    const u = "https://content.guardianapis.com/search?section=" + src.section +
+      "&show-fields=bodyText,trailText,thumbnail&page-size=25&order-by=newest&api-key=" + GUARDIAN_KEY;
+    const r = await fetch(u);
+    if (!r.ok) throw new Error("Guardian " + r.status);
+    const j = await r.json();
+    return (j.response.results || []).map((a) => ({
+      title: a.webTitle,
+      summary: stripHtml(a.fields && a.fields.trailText),
+      body: (a.fields && a.fields.bodyText) || "",
+      img: (a.fields && a.fields.thumbnail) || "",
+      link: a.webUrl, date: a.webPublicationDate, source: "The Guardian", full: true
+    }));
+  }
+  async function loadRSS(url, name) {
+    try {
+      const r = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url));
+      const j = await r.json();
+      if (j.status !== "ok" || !j.items || !j.items.length) throw new Error("rss2json");
+      return j.items.map((it) => ({
+        title: stripHtml(it.title), summary: stripHtml(it.description || it.content), body: "",
+        img: it.thumbnail || (it.enclosure && it.enclosure.link) || "",
+        link: it.link, date: it.pubDate, source: name, full: false
+      }));
+    } catch (e) {
+      const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url));
+      if (!r.ok) throw new Error("allorigins " + r.status);
+      const xml = new DOMParser().parseFromString(await r.text(), "text/xml");
+      const items = Array.from(xml.getElementsByTagName("item"));
+      if (!items.length) throw new Error("empty feed");
+      return items.slice(0, 30).map((it) => {
+        const g = (t) => (it.getElementsByTagName(t)[0] || {}).textContent || "";
+        const m = it.getElementsByTagName("media:thumbnail")[0] || it.getElementsByTagName("media:content")[0];
+        return { title: stripHtml(g("title")), summary: stripHtml(g("description")), body: "",
+          img: m ? m.getAttribute("url") : "", link: g("link"), date: g("pubDate"), source: name, full: false };
+      });
+    }
+  }
+  async function loadSource(src) {
+    if (src.type === "guardian") {
+      try { return await loadGuardian(src); }
+      catch (e) { return loadRSS(src.rss, "The Guardian"); } // shared key busy: fall back to the RSS summaries
+    }
+    return loadRSS(src.url, src.name.split(" · ")[0]);
+  }
+
+  function renderSrcChips() {
+    $("#srcChips").innerHTML = SOURCES.map((s) =>
+      `<button class="src-chip${s.id === liveSource ? " on" : ""}" data-src="${s.id}">${esc(s.name)}</button>`).join("");
+  }
+  async function showLive(id, force) {
+    liveSource = id;
+    store.set("liveSource", id);
+    liveArticle = null;
+    renderSrcChips();
+    const src = SOURCES.find((s) => s.id === id);
+    liveEl.innerHTML = '<div class="empty"><div class="spinner"></div>جارٍ تحميل الأخبار…</div>';
+    try {
+      const c = feedCache[id];
+      let items;
+      if (!force && c && Date.now() - c.t < 10 * 60 * 1000) items = c.items;
+      else { items = await loadSource(src); feedCache[id] = { t: Date.now(), items }; }
+      if (liveSource !== id) return;
+      liveItems = items.filter((a) => a.title);
+      renderLiveList();
+    } catch (e) {
+      if (liveSource !== id) return;
+      liveEl.innerHTML = `<div class="empty">تعذّر تحميل أخبار هذا المصدر الآن.<br><br>
+        <button class="btn primary" data-livereload="1">إعادة المحاولة</button><br><br>أو اختر مصدرًا آخر من الأعلى.</div>`;
+    }
+  }
+  function renderLiveList() {
+    liveEl.innerHTML = `<div class="live-bar"><span>${liveItems.length} خبرًا · اضغط على أي خبر لقراءته</span>
+        <button class="btn" data-livereload="1">↻ تحديث</button></div>` +
+      liveItems.map((a, i) => `
+        <div class="live-item" data-live="${i}">
+          ${a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
+          <div class="txt">
+            <div class="en">${esc(a.title)}</div>
+            <div class="ar-line" data-tr="${esc(a.title)}"></div>
+            <div class="live-meta">${esc(a.source)}${a.date ? " · " + esc(fmtTime(a.date)) : ""}${a.full ? " · النص كاملًا" : ""}</div>
+          </div>
+        </div>`).join("");
+    observeTr(liveEl);
+  }
+  function openLive(i, push) {
+    stopAll();
+    const a = liveItems[i];
+    if (!a) return;
+    liveScroll = window.scrollY;
+    const sentences = splitSentences(fixText(a.full && a.body ? a.body : a.summary));
+    liveArticle = { item: a, sentences };
+    let host = "";
+    try { host = new URL(a.link).hostname.replace(/^www\./, ""); } catch (e) {}
+    liveEl.innerHTML = `
+      <button class="back" data-liveback="1">→ رجوع إلى قائمة الأخبار</button>
+      <article class="article">
+        ${a.img ? `<img class="art-img" src="${esc(a.img)}" alt="" onerror="this.remove()">` : ""}
+        <div class="meta"><span class="tag">${esc(a.source)}${a.date ? " · " + esc(fmtTime(a.date)) : ""}</span></div>
+        <h2 class="title-en">${renderEnglish(a.title, false)}</h2>
+        <p class="title-ar ar-line" data-tr="${esc(a.title)}"></p>
+        <div class="article-actions" style="margin:0 0 6px">
+          <button class="btn primary" data-liveread="1">▶ استمع للخبر كاملًا</button>
+          <button class="btn" data-liveread="1" data-slow="1">🐢 ببطء</button>
+        </div>
+        ${sentences.map((s, si) => `
+          <div class="sentence" data-si="${si}">
+            <div class="en-line">
+              <button class="icon-btn" data-lsay="${si}" aria-label="استمع للجملة" title="استمع">🔊</button>
+              <div class="en-text">${renderEnglish(s, false)}</div>
+            </div>
+            <div class="ar-line" data-tr="${esc(s)}"></div>
+          </div>`).join("")}
+        ${!a.full ? `<div class="live-note">هذا المصدر يعطي ملخّص الخبر فقط. لقراءة الخبر كاملًا افتح موقعه الأصلي، أو اختر أخبار Guardian لأنها تأتي غالبًا بالنص كاملًا.</div>` : ""}
+        <div class="article-actions">
+          <a class="source" href="${esc(a.link)}" target="_blank" rel="noopener">المصدر: ${esc(host)} ↗</a>
+        </div>
+      </article>`;
+    window.scrollTo(0, 0);
+    if (push !== false) history.pushState({ live: 1 }, "", location.hash || "#live");
+    observeTr(liveEl);
+  }
+  function closeLive() {
+    stopAll();
+    liveArticle = null;
+    renderLiveList();
+    requestAnimationFrame(() => window.scrollTo(0, liveScroll));
+  }
+  function readLive(slow, btn) {
+    const els = $$(".sentence", liveEl);
+    speak(liveArticle.sentences, slow ? 0.7 : 0.95, btn, (i) => {
+      els.forEach((e) => e.classList.remove("reading"));
+      if (i >= 0 && els[i]) {
+        els[i].classList.add("reading");
+        els[i].scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    });
+  }
+
   /* ---------- Word card ---------- */
+  let cardSeq = 0;
+  let cardInfo = null;   // the word currently shown, ready to be saved
+
   function exampleHtml(ex) {
     return `<div class="ex">
       <div class="en-line">
@@ -237,18 +552,24 @@
       <div class="ar-line">${esc(ex.ar)}</div>
     </div>`;
   }
+  function saveBtnHtml(key) {
+    const on = isSaved(key);
+    return `<button class="btn${on ? " saved" : ""}" data-save="1">${on ? "✓ في كلماتي" : "⭐ احفظ في كلماتي"}</button>`;
+  }
 
-  function openCard(rawWord, forcedKey) {
+  // fromLive: the word came from a live article, so the day's lesson vocabulary does not apply.
+  function openCard(rawWord, forcedKey, ctx, fromLive) {
+    const seq = ++cardSeq;
     let found = null;
     if (forcedKey) {
-      currentData.articles.some((a) => {
+      (currentData ? currentData.articles : []).some((a) => {
         if (a.vocab && a.vocab[forcedKey]) { found = { key: forcedKey, entry: a.vocab[forcedKey] }; return true; }
         return false;
       });
-    } else {
-      found = wordMap[normalize(rawWord)];
+    } else if (!fromLive) {
+      found = wordMap[normalize(rawWord)] || null;
     }
-    const display = found ? found.key : rawWord;
+    const display = found ? found.key : rawWord.replace(/[’']s$/i, "");
     const enc = encodeURIComponent(display);
     const links = `
       <div class="links">
@@ -256,9 +577,11 @@
         <a href="https://dictionary.cambridge.org/dictionary/english-arabic/${encodeURIComponent(display.toLowerCase().replace(/\s+/g, "-"))}" target="_blank" rel="noopener">قاموس كامبريدج</a>
         <a href="https://youglish.com/pronounce/${enc}/english/us" target="_blank" rel="noopener">اسمعها في فيديوهات (YouGlish)</a>
       </div>`;
+    const ctxHtml = ctx ? `<div class="ctx">${esc(ctx)}</div>` : "";
 
     if (found) {
       const e = found.entry;
+      cardInfo = { key: savedKey(found.key), word: found.key, ar: e.ar, ipa: e.ipa || "", pron_ar: e.pron_ar || "", ctx: ctx || "" };
       cardBody.innerHTML = `
         <p class="card-word">${esc(found.key)}</p>
         <div class="card-ipa" dir="ltr">${esc(e.ipa || "")} <span class="pos">${esc(e.pos || "")}</span></div>
@@ -267,33 +590,73 @@
         <div class="speak-row">
           <button class="btn primary" data-word="${esc(found.key)}">🔊 استمع</button>
           <button class="btn" data-speak="${esc(found.key)}" data-slow="1">🐢 ببطء</button>
+          ${saveBtnHtml(found.key)}
         </div>
+        ${ctxHtml}
         ${e.examples && e.examples.length ? `<div class="examples"><h4>أمثلة</h4>${e.examples.map(exampleHtml).join("")}</div>` : ""}
         ${links}`;
     } else {
+      cardInfo = { key: savedKey(display), word: display, ar: "", ipa: "", pron_ar: "", ctx: ctx || "" };
       cardBody.innerHTML = `
-        <p class="card-word">${esc(rawWord)}</p>
+        <p class="card-word">${esc(display)}</p>
+        <div class="card-ipa" dir="ltr" id="cIpa"></div>
+        <div class="meaning" id="cMeaning">…</div>
         <div class="speak-row">
-          <button class="btn primary" data-word="${esc(rawWord)}">🔊 استمع</button>
-          <button class="btn" data-speak="${esc(rawWord)}" data-slow="1">🐢 ببطء</button>
+          <button class="btn primary" data-word="${esc(display)}">🔊 استمع</button>
+          <button class="btn" data-speak="${esc(display)}" data-slow="1">🐢 ببطء</button>
+          ${saveBtnHtml(display)}
         </div>
-        <p class="note">هذه الكلمة ليست ضمن كلمات اليوم. استمع لنطقها، أو افتح أحد الروابط لمعرفة معناها:</p>
+        ${ctxHtml}
+        <div class="defs" id="cDefs"></div>
         ${links}`;
+      translate(normalize(display))
+        .then((t) => {
+          if (seq !== cardSeq) return;
+          cardInfo.ar = t;
+          $("#cMeaning").textContent = t || "—";
+        })
+        .catch(() => { if (seq === cardSeq) $("#cMeaning").textContent = "تعذّرت الترجمة، جرّب الروابط بالأسفل"; });
+      getDict(display).then((data) => {
+        if (seq !== cardSeq || !data) return;
+        cardInfo.ipa = dictIpa(data);
+        $("#cIpa").textContent = cardInfo.ipa;
+        $("#cDefs").innerHTML = (data[0].meanings || []).slice(0, 2).map((m) =>
+          `<div class="pos">${esc(m.partOfSpeech)}</div>` +
+          (m.definitions || []).slice(0, 2).map((d) => `<p>• ${esc(d.definition)}</p>`).join("")).join("");
+      });
     }
     overlay.hidden = false;
     card.hidden = false;
     const mainBtn = cardBody.querySelector("[data-word]");
     sayWord(display, mainBtn).then((human) => {
-      if (human && !card.hidden) {
+      if (human && !card.hidden && seq === cardSeq) {
         const tag = document.createElement("div");
         tag.className = "rec-tag";
-        tag.textContent = "🎙️ نطق بصوت بشري حقيقي (أمريكي)";
+        tag.textContent = "🎙️ نطق بصوت بشري حقيقي";
         mainBtn.parentNode.after(tag);
       }
     });
   }
 
+  function toggleSave(btn) {
+    const c = cardInfo;
+    if (!c) return;
+    if (isSaved(c.key)) {
+      myWords = myWords.filter((x) => x.key !== c.key);
+      toast("حُذفت من كلماتي");
+    } else {
+      myWords.unshift({ key: c.key, word: c.word, ar: c.ar, ipa: c.ipa, pron_ar: c.pron_ar, ctx: c.ctx, t: Date.now(), score: 0 });
+      toast("تم الحفظ في كلماتي ⭐");
+    }
+    saveWords();
+    const on = isSaved(c.key);
+    btn.classList.toggle("saved", on);
+    btn.textContent = on ? "✓ في كلماتي" : "⭐ احفظ في كلماتي";
+    markSaved();
+  }
+
   function closeCard() {
+    cardSeq++;
     stopAll();
     card.hidden = true;
     overlay.hidden = true;
@@ -301,19 +664,135 @@
     activeWordEl = null;
   }
 
+  /* ---------- My words & review ---------- */
+  const vocabEl = $("#vocab");
+  function renderVocab() {
+    if (!myWords.length) {
+      vocabEl.innerHTML = `<div class="empty">لم تحفظ أي كلمة بعد.<br>اضغط على أي كلمة في الأخبار، ثم اختر «⭐ احفظ في كلماتي».</div>`;
+      return;
+    }
+    vocabEl.innerHTML = `
+      <div class="v-head"><h2>كلماتي (${myWords.length})</h2>
+        <div class="v-actions">
+          <button class="btn primary" data-review="1">🃏 راجع كلماتي</button>
+          <button class="btn" data-export="1">⬇ تصدير إلى Excel</button>
+        </div></div>` +
+      myWords.map((v, i) => `
+        <div class="vitem">
+          <button class="icon-btn" data-vsay="${i}" aria-label="استمع">🔊</button>
+          <div class="body">
+            <div class="v-word">${esc(v.word)}${v.ipa ? `<span class="ipa">${esc(v.ipa)}</span>` : ""}</div>
+            <div class="v-ar">${esc(v.ar || "")}${v.pron_ar ? ` <span class="card-pron">(${esc(v.pron_ar)})</span>` : ""}</div>
+            ${v.ctx ? `<div class="ctx">${esc(v.ctx)}</div>` : ""}
+          </div>
+          <button class="del" data-vdel="${i}" aria-label="حذف" title="حذف">🗑</button>
+        </div>`).join("");
+  }
+  function exportCSV() {
+    const q = (s) => '"' + String(s || "").replace(/"/g, '""') + '"';
+    const csv = "\ufeffword,arabic,ipa,pronunciation,sentence\n" +
+      myWords.map((v) => [v.word, v.ar, v.ipa, v.pron_ar, v.ctx].map(q).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "my-words.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  let deck = [], di = 0, known = 0;
+  function startReview() {
+    // Words you missed most (lowest score) come first; at most 20 per round.
+    deck = myWords.slice().sort((a, b) => (a.score || 0) - (b.score || 0) || a.t - b.t).slice(0, 20);
+    di = 0; known = 0;
+    renderFlash();
+  }
+  function renderFlash() {
+    if (di >= deck.length) {
+      vocabEl.innerHTML = `<div class="flash"><div style="font-size:2.5rem">🎉</div>
+        <p class="meaning">انتهت المراجعة! عرفت ${known} من ${deck.length}</p>
+        <div class="flash-actions"><button class="btn primary" data-review="1">راجع مرة أخرى</button>
+        <button class="btn" data-vlist="1">قائمة كلماتي</button></div></div>`;
+      return;
+    }
+    const v = deck[di];
+    vocabEl.innerHTML = `
+      <p class="progress">${di + 1} / ${deck.length}</p>
+      <div class="flash">
+        <p class="card-word">${esc(v.word)}</p>
+        <div class="card-ipa" dir="ltr">${esc(v.ipa || "")}</div>
+        <div class="flash-actions">
+          <button class="btn" data-fsay="1">🔊 استمع</button>
+          <button class="btn primary" data-fshow="1">أظهر المعنى</button>
+        </div>
+        <div id="flashBack" hidden>
+          <div class="meaning">${esc(v.ar || "")}</div>
+          ${v.pron_ar ? `<div class="card-pron">النطق التقريبي: ${esc(v.pron_ar)}</div>` : ""}
+          ${v.ctx ? `<div class="ctx">${esc(v.ctx)}</div>` : ""}
+          <div class="flash-actions">
+            <button class="btn primary" data-grade="1">✓ عرفتها</button>
+            <button class="btn" data-grade="0">✗ لم أعرفها</button>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center"><button class="btn" data-vlist="1">إنهاء المراجعة</button></p>`;
+    sayWord(v.word, $("[data-fsay]", vocabEl));
+  }
+  function grade(ok) {
+    const v = deck[di];
+    const item = myWords.find((x) => x.key === v.key);
+    if (item) item.score = Math.max(0, (item.score || 0) + (ok ? 1 : -1));
+    if (ok) known++;
+    saveWords();
+    di++;
+    renderFlash();
+  }
+
+  /* ---------- Tabs ---------- */
+  let currentTab = "lessons";
+  function showTab(tab) {
+    stopAll();
+    closeCard();
+    currentTab = tab;
+    ["lessons", "live", "vocab"].forEach((t) => { $("#view-" + t).hidden = t !== tab; });
+    $$(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    document.body.classList.toggle("not-lessons", tab !== "lessons");
+    if (tab === "live") {
+      if (!liveItems.length) showLive(liveSource);
+      else if (liveArticle) closeLive();
+    }
+    if (tab === "vocab") renderVocab();
+    if (tab === "lessons") markSaved();
+    store.set("tab", tab);
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- Events ---------- */
+  function contextOf(w) {
+    const s = w.closest(".sentence");
+    if (s) return $(".en-text", s).textContent.trim();
+    const t = w.closest(".title-en");
+    return t ? t.textContent.trim() : "";
+  }
+
   document.addEventListener("click", (ev) => {
     const t = ev.target;
+    const tab = t.closest(".tab");
+    if (tab) { showTab(tab.dataset.tab); return; }
+
     const w = t.closest(".w");
     if (w) {
       if (activeWordEl) activeWordEl.classList.remove("active");
       activeWordEl = w;
       w.classList.add("active");
-      openCard(w.dataset.w);
+      openCard(w.dataset.w, null, contextOf(w), !!w.closest("#view-live"));
       return;
     }
     const chip = t.closest(".chip");
     if (chip) { openCard(chip.dataset.key, chip.dataset.key); return; }
+
+    const sv = t.closest("[data-save]");
+    if (sv) { toggleSave(sv); return; }
 
     const say = t.closest("[data-say]");
     if (say) {
@@ -333,6 +812,36 @@
       speak(text, all.dataset.slow ? 0.7 : 0.95, all);
       return;
     }
+
+    // live news
+    const src = t.closest("[data-src]");
+    if (src) { showLive(src.dataset.src); return; }
+    if (t.closest("[data-livereload]")) { showLive(liveSource, true); return; }
+    const li = t.closest("[data-live]");
+    if (li) { openLive(Number(li.dataset.live)); return; }
+    if (t.closest("[data-liveback]")) { history.back(); return; }
+    const lr = t.closest("[data-liveread]");
+    if (lr) { readLive(!!lr.dataset.slow, lr); return; }
+    const ls = t.closest("[data-lsay]");
+    if (ls) {
+      const si = Number(ls.dataset.lsay);
+      const el = ls.closest(".sentence");
+      speak(liveArticle.sentences[si], 0.95, ls, (i) => el.classList.toggle("reading", i >= 0));
+      return;
+    }
+
+    // my words
+    if (t.closest("[data-review]")) { startReview(); return; }
+    if (t.closest("[data-export]")) { exportCSV(); return; }
+    if (t.closest("[data-vlist]")) { stopAll(); renderVocab(); return; }
+    const vs = t.closest("[data-vsay]");
+    if (vs) { sayWord(myWords[Number(vs.dataset.vsay)].word, vs); return; }
+    const vd = t.closest("[data-vdel]");
+    if (vd) { myWords.splice(Number(vd.dataset.vdel), 1); saveWords(); renderVocab(); return; }
+    if (t.closest("[data-fsay]")) { sayWord(deck[di].word, t.closest("[data-fsay]")); return; }
+    if (t.closest("[data-fshow]")) { $("#flashBack").hidden = false; t.closest("[data-fshow]").hidden = true; return; }
+    const g = t.closest("[data-grade]");
+    if (g) { grade(g.dataset.grade === "1"); return; }
   });
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") closeCard();
@@ -343,6 +852,9 @@
   });
   overlay.addEventListener("click", closeCard);
   $("#closeCard").addEventListener("click", closeCard);
+  window.addEventListener("popstate", () => {
+    if (currentTab === "live" && liveArticle) closeLive();
+  });
 
   function applyArToggle() {
     document.body.classList.toggle("no-ar", !toggleAr.checked);
@@ -352,8 +864,8 @@
   toggleAr.addEventListener("change", applyArToggle);
   applyArToggle();
 
-  /* ---------- Data loading ---------- */
-  const embedded = window.__NEWS__ || null; // used by the single-file preview
+  /* ---------- Data loading: daily lessons ---------- */
+  const embedded = window.__NEWS__ || null; // used by a single-file preview
 
   async function getIndex() {
     if (embedded) return { dates: Object.keys(embedded).sort().reverse() };
@@ -383,7 +895,9 @@
     }
   }
 
+  saveWords();
   (async function init() {
+    const startTab = location.hash === "#live" ? "live" : store.get("tab", "lessons");
     try {
       const { dates } = await getIndex();
       dateSelect.innerHTML = dates.map((d) => `<option value="${d}">${formatDate(d)}</option>`).join("");
@@ -395,5 +909,6 @@
     } catch (e) {
       articlesEl.innerHTML = '<p class="empty">تعذّر تحميل قائمة الأخبار. إن كنت تفتح الملف مباشرة من جهازك، ارفعه إلى GitHub Pages أو شغّل خادمًا محليًا.</p>';
     }
+    if (startTab !== "lessons") showTab(startTab);
   })();
 })();

@@ -1,0 +1,382 @@
+{
+  "date": "2026-12-12",
+  "articles": [
+    {
+      "id": "israel-new-pm",
+      "category": "Politics",
+      "category_ar": "سياسة",
+      "title": "Israel Has a New Prime Minister",
+      "title_ar": "إسرائيل لديها رئيس وزراء جديد",
+      "source": "https://www.nbcnews.com/world",
+      "sentences": [
+        { "en": "Gadi Eisenkot has been sworn in as the new prime minister of Israel.", "ar": "أدّى غادي آيزنكوت اليمين رئيسًا جديدًا لوزراء إسرائيل." },
+        { "en": "His coalition government won a confidence vote in parliament.", "ar": "فازت حكومته الائتلافية بتصويت على الثقة في البرلمان." },
+        { "en": "The vote ended Benjamin Netanyahu's long time in power.", "ar": "أنهى التصويت فترة بنيامين نتنياهو الطويلة في السلطة." },
+        { "en": "Eisenkot is a former head of the Israeli army.", "ar": "آيزنكوت رئيس سابق لأركان الجيش الإسرائيلي." },
+        { "en": "One of his first tasks will be repairing ties with the United States.", "ar": "ستكون إحدى مهامه الأولى إصلاح العلاقات مع الولايات المتحدة." }
+      ],
+      "vocab": {
+        "sworn in": {
+          "forms": ["sworn", "swear", "swore"],
+          "ipa": "/swɔːrn ɪn/", "pron_ar": "سوورن إن", "pos": "phrasal verb", "ar": "أدّى اليمين (لتولّي منصب)",
+          "examples": [
+            { "en": "The new mayor was sworn in on Monday.", "ar": "أدّى رئيس البلدية الجديد اليمين يوم الإثنين." },
+            { "en": "She will be sworn in as a judge next week.", "ar": "ستؤدي اليمين قاضيةً الأسبوع المقبل." }
+          ]
+        },
+        "coalition": {
+          "forms": ["coalitions"],
+          "ipa": "/ˌkoʊəˈlɪʃən/", "pron_ar": "كوأَلِشَن", "pos": "noun", "ar": "ائتلاف، تحالف",
+          "examples": [
+            { "en": "Three parties formed a coalition.", "ar": "شكّلت ثلاثة أحزاب ائتلافًا." },
+            { "en": "The coalition has a small majority.", "ar": "يملك الائتلاف أغلبية صغيرة." }
+          ]
+        },
+        "confidence vote": {
+          "forms": ["confidence", "vote", "votes", "voted"],
+          "ipa": "/ˈkɑːnfɪdəns voʊt/", "pron_ar": "كانفِدِنس ڤوت", "pos": "noun", "ar": "تصويت على الثقة",
+          "examples": [
+            { "en": "The government lost a confidence vote.", "ar": "خسرت الحكومة تصويتًا على الثقة." },
+            { "en": "Parliament will hold a confidence vote tomorrow.", "ar": "سيُجري البرلمان تصويتًا على الثقة غدًا." }
+          ]
+        },
+        "parliament": {
+          "forms": ["parliaments"],
+          "ipa": "/ˈpɑːrləmənt/", "pron_ar": "پارلَمَنت", "pos": "noun", "ar": "برلمان",
+          "examples": [
+            { "en": "Parliament passed the new law.", "ar": "أقرّ البرلمان القانون الجديد." },
+            { "en": "She was elected to parliament in 2020.", "ar": "انتُخبت للبرلمان عام 2020." }
+          ]
+        },
+        "power": {
+          "forms": ["powers"],
+          "ipa": "/ˈpaʊər/", "pron_ar": "پاوَر", "pos": "noun", "ar": "سلطة، قوة",
+          "examples": [
+            { "en": "The party has been in power for ten years.", "ar": "الحزب في السلطة منذ عشر سنوات." },
+            { "en": "Knowledge is power.", "ar": "المعرفة قوة." }
+          ]
+        },
+        "former": {
+          "forms": [],
+          "ipa": "/ˈfɔːrmər/", "pron_ar": "فورمَر", "pos": "adjective", "ar": "سابق",
+          "examples": [
+            { "en": "He is a former teacher.", "ar": "هو معلّم سابق." },
+            { "en": "The former president gave a speech.", "ar": "ألقى الرئيس السابق خطابًا." }
+          ]
+        },
+        "repair": {
+          "forms": ["repairing", "repaired", "repairs"],
+          "ipa": "/rɪˈper/", "pron_ar": "رِپير", "pos": "verb", "ar": "يُصلح، يرمّم",
+          "examples": [
+            { "en": "They need to repair the roof.", "ar": "يحتاجون إلى إصلاح السقف." },
+            { "en": "It takes time to repair trust.", "ar": "إصلاح الثقة يحتاج وقتًا." }
+          ]
+        },
+        "ties": {
+          "forms": ["tie"],
+          "ipa": "/taɪz/", "pron_ar": "تايز", "pos": "noun (plural)", "ar": "علاقات، روابط",
+          "examples": [
+            { "en": "The two countries have strong ties.", "ar": "تربط البلدين علاقات قوية." },
+            { "en": "He cut ties with his old company.", "ar": "قطع علاقاته مع شركته القديمة." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "japan-defense",
+      "category": "World",
+      "category_ar": "العالم",
+      "title": "Japan Plans Record Defense Spending",
+      "title_ar": "اليابان تخطط لإنفاق دفاعي قياسي",
+      "source": "https://www.nbcnews.com/world",
+      "sentences": [
+        { "en": "Japan has announced record defense spending to build up its military.", "ar": "أعلنت اليابان عن إنفاق دفاعي قياسي لتعزيز قوتها العسكرية." },
+        { "en": "This is the most money the country has ever planned for defense.", "ar": "هذا أكبر مبلغ خطّطت له البلاد للدفاع على الإطلاق." },
+        { "en": "Japan says it faces a more difficult security situation in its region.", "ar": "تقول اليابان إنها تواجه وضعًا أمنيًا أصعب في منطقتها." },
+        { "en": "The plan shows how seriously Tokyo takes security in East Asia.", "ar": "تُظهر الخطة مدى جدية طوكيو في التعامل مع الأمن في شرق آسيا." }
+      ],
+      "vocab": {
+        "announce": {
+          "forms": ["announced", "announces", "announcing"],
+          "ipa": "/əˈnaʊns/", "pron_ar": "أَناونس", "pos": "verb", "ar": "يُعلن",
+          "examples": [
+            { "en": "The company announced a new phone.", "ar": "أعلنت الشركة عن هاتف جديد." },
+            { "en": "They will announce the winner tonight.", "ar": "سيعلنون اسم الفائز الليلة." }
+          ]
+        },
+        "record": {
+          "forms": ["records"],
+          "ipa": "/ˈrekərd/", "pron_ar": "ريكَرد", "pos": "adjective / noun", "ar": "قياسي / رقم قياسي",
+          "examples": [
+            { "en": "Sales reached a record high.", "ar": "وصلت المبيعات إلى مستوى قياسي." },
+            { "en": "She broke the world record.", "ar": "حطّمت الرقم القياسي العالمي." }
+          ]
+        },
+        "defense": {
+          "forms": ["defenses"],
+          "ipa": "/dɪˈfens/", "pron_ar": "دِفِنس", "pos": "noun", "ar": "دفاع",
+          "examples": [
+            { "en": "The country spends a lot on defense.", "ar": "تنفق البلاد كثيرًا على الدفاع." },
+            { "en": "Exercise is a good defense against stress.", "ar": "الرياضة وسيلة جيدة للوقاية من التوتر." }
+          ]
+        },
+        "spending": {
+          "forms": ["spend", "spends", "spent"],
+          "ipa": "/ˈspendɪŋ/", "pron_ar": "سپِندِنغ", "pos": "noun", "ar": "إنفاق",
+          "examples": [
+            { "en": "Government spending went up this year.", "ar": "ارتفع الإنفاق الحكومي هذا العام." },
+            { "en": "We need to cut our spending.", "ar": "علينا تقليل إنفاقنا." }
+          ]
+        },
+        "military": {
+          "forms": [],
+          "ipa": "/ˈmɪləteri/", "pron_ar": "مِلِتيري", "pos": "noun / adjective", "ar": "الجيش، القوات المسلحة / عسكري",
+          "examples": [
+            { "en": "He served in the military for five years.", "ar": "خدم في الجيش خمس سنوات." },
+            { "en": "It was a military plane.", "ar": "كانت طائرة عسكرية." }
+          ]
+        },
+        "security": {
+          "forms": [],
+          "ipa": "/sɪˈkjʊrəti/", "pron_ar": "سِكيورِتي", "pos": "noun", "ar": "أمن",
+          "examples": [
+            { "en": "Airport security is very strict.", "ar": "الأمن في المطار صارم جدًا." },
+            { "en": "Job security is important to me.", "ar": "الأمان الوظيفي مهم بالنسبة لي." }
+          ]
+        },
+        "region": {
+          "forms": ["regions", "regional"],
+          "ipa": "/ˈriːdʒən/", "pron_ar": "ريجَن", "pos": "noun", "ar": "منطقة، إقليم",
+          "examples": [
+            { "en": "It rains a lot in this region.", "ar": "تمطر كثيرًا في هذه المنطقة." },
+            { "en": "The region is famous for its coffee.", "ar": "تشتهر المنطقة بقهوتها." }
+          ]
+        },
+        "seriously": {
+          "forms": ["serious"],
+          "ipa": "/ˈsɪriəsli/", "pron_ar": "سيريَسلي", "pos": "adverb", "ar": "بجدية",
+          "examples": [
+            { "en": "Please take this seriously.", "ar": "من فضلك خذ هذا الأمر بجدية." },
+            { "en": "He was seriously hurt.", "ar": "أُصيب إصابة خطيرة." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ethiopia-elephant",
+      "category": "Science",
+      "category_ar": "علوم",
+      "title": "Ancient Elephant Butchery Found in Ethiopia",
+      "title_ar": "اكتشاف أقدم دليل على تقطيع لحم الفيلة في إثيوبيا",
+      "source": "https://abcnews.com/international",
+      "sentences": [
+        { "en": "Researchers in Ethiopia have found the oldest known evidence of elephant butchery.", "ar": "عثر باحثون في إثيوبيا على أقدم دليل معروف على تقطيع لحم الفيلة." },
+        { "en": "The find is about 2.6 million years old.", "ar": "يعود هذا الاكتشاف إلى نحو 2.6 مليون سنة." },
+        { "en": "It shows that early human relatives cut meat from elephants.", "ar": "ويُظهر أن أقارب الإنسان الأوائل كانوا يقطعون اللحم من الفيلة." },
+        { "en": "Discoveries like this help us understand how our ancestors found food.", "ar": "تساعدنا اكتشافات كهذه على فهم كيف كان أسلافنا يحصلون على الطعام." }
+      ],
+      "vocab": {
+        "researcher": {
+          "forms": ["researchers", "research"],
+          "ipa": "/ˈriːsɜːrtʃər/", "pron_ar": "ريسِرتشَر", "pos": "noun", "ar": "باحث",
+          "examples": [
+            { "en": "The researchers published their results.", "ar": "نشر الباحثون نتائجهم." },
+            { "en": "She works as a cancer researcher.", "ar": "تعمل باحثةً في مجال السرطان." }
+          ]
+        },
+        "evidence": {
+          "forms": [],
+          "ipa": "/ˈevɪdəns/", "pron_ar": "إيڤِدَنس", "pos": "noun", "ar": "دليل، أدلة",
+          "examples": [
+            { "en": "There is no evidence that he did it.", "ar": "لا يوجد دليل على أنه فعلها." },
+            { "en": "The police found new evidence.", "ar": "عثرت الشرطة على أدلة جديدة." }
+          ]
+        },
+        "butchery": {
+          "forms": ["butcher", "butchered"],
+          "ipa": "/ˈbʊtʃəri/", "pron_ar": "بُتشَري", "pos": "noun", "ar": "تقطيع اللحم، الجزارة",
+          "examples": [
+            { "en": "The bones show signs of butchery.", "ar": "تُظهر العظام آثار تقطيع اللحم." },
+            { "en": "My uncle is a butcher.", "ar": "عمّي جزّار." }
+          ]
+        },
+        "million": {
+          "forms": ["millions"],
+          "ipa": "/ˈmɪljən/", "pron_ar": "مِليَن", "pos": "number", "ar": "مليون",
+          "examples": [
+            { "en": "The city has two million people.", "ar": "يبلغ عدد سكان المدينة مليوني نسمة." },
+            { "en": "Millions of fans watched the game.", "ar": "شاهد الملايين من المشجعين المباراة." }
+          ]
+        },
+        "relative": {
+          "forms": ["relatives"],
+          "ipa": "/ˈrelətɪv/", "pron_ar": "ريلَتِڤ", "pos": "noun", "ar": "قريب (من الأقارب)",
+          "examples": [
+            { "en": "We visited our relatives during the holiday.", "ar": "زرنا أقاربنا خلال العطلة." },
+            { "en": "The wolf is a close relative of the dog.", "ar": "الذئب قريب جدًا من الكلب." }
+          ]
+        },
+        "discovery": {
+          "forms": ["discoveries", "discover", "discovered"],
+          "ipa": "/dɪˈskʌvəri/", "pron_ar": "دِسكاڤَري", "pos": "noun", "ar": "اكتشاف",
+          "examples": [
+            { "en": "It was an important discovery.", "ar": "كان اكتشافًا مهمًا." },
+            { "en": "Scientists made a new discovery in space.", "ar": "توصّل العلماء إلى اكتشاف جديد في الفضاء." }
+          ]
+        },
+        "ancestor": {
+          "forms": ["ancestors"],
+          "ipa": "/ˈænsestər/", "pron_ar": "آنسِستَر", "pos": "noun", "ar": "سَلَف، جَدّ",
+          "examples": [
+            { "en": "Our ancestors lived in this valley.", "ar": "عاش أسلافنا في هذا الوادي." },
+            { "en": "He learned about his ancestors.", "ar": "تعرّف على أجداده." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "chess-champion",
+      "category": "Sports",
+      "category_ar": "رياضة",
+      "title": "Uzbekistan Celebrates a New Chess Champion",
+      "title_ar": "أوزبكستان تحتفل ببطل جديد للشطرنج",
+      "source": "https://www.euronews.com/news/international",
+      "sentences": [
+        { "en": "Javokhir Sindarov of Uzbekistan is the new world chess champion.", "ar": "أصبح جافوخير سينداروف من أوزبكستان بطل العالم الجديد في الشطرنج." },
+        { "en": "He defeated India's Gukesh, who held the title before him.", "ar": "تغلّب على الهندي غوكيش، الذي كان يحمل اللقب قبله." },
+        { "en": "The win is a historic moment for chess in Uzbekistan.", "ar": "يُعدّ هذا الفوز لحظة تاريخية للشطرنج في أوزبكستان." },
+        { "en": "Sindarov is one of the youngest top players in the world.", "ar": "سينداروف من أصغر اللاعبين المتميزين في العالم سنًا." }
+      ],
+      "vocab": {
+        "champion": {
+          "forms": ["champions", "championship"],
+          "ipa": "/ˈtʃæmpiən/", "pron_ar": "تشامپيَن", "pos": "noun", "ar": "بطل",
+          "examples": [
+            { "en": "She is the national tennis champion.", "ar": "هي بطلة التنس الوطنية." },
+            { "en": "The champions lifted the trophy.", "ar": "رفع الأبطال الكأس." }
+          ]
+        },
+        "defeat": {
+          "forms": ["defeated", "defeats", "defeating"],
+          "ipa": "/dɪˈfiːt/", "pron_ar": "دِفيت", "pos": "verb", "ar": "يهزم، يتغلّب على",
+          "examples": [
+            { "en": "Our team defeated them 3 to 1.", "ar": "هزم فريقنا خصمه بنتيجة 3 مقابل 1." },
+            { "en": "It is hard to defeat a strong player.", "ar": "من الصعب هزيمة لاعب قوي." }
+          ]
+        },
+        "title": {
+          "forms": ["titles"],
+          "ipa": "/ˈtaɪtl/", "pron_ar": "تايتِل", "pos": "noun", "ar": "لقب؛ عنوان",
+          "examples": [
+            { "en": "He won the title three times.", "ar": "فاز باللقب ثلاث مرات." },
+            { "en": "What is the title of the book?", "ar": "ما عنوان الكتاب؟" }
+          ]
+        },
+        "historic": {
+          "forms": ["history", "historical"],
+          "ipa": "/hɪˈstɔːrɪk/", "pron_ar": "هِستورِك", "pos": "adjective", "ar": "تاريخي (مهم جدًا)",
+          "examples": [
+            { "en": "It was a historic day for the country.", "ar": "كان يومًا تاريخيًا للبلاد." },
+            { "en": "They signed a historic agreement.", "ar": "وقّعوا اتفاقًا تاريخيًا." }
+          ]
+        },
+        "moment": {
+          "forms": ["moments"],
+          "ipa": "/ˈmoʊmənt/", "pron_ar": "مومَنت", "pos": "noun", "ar": "لحظة",
+          "examples": [
+            { "en": "Wait a moment, please.", "ar": "انتظر لحظة من فضلك." },
+            { "en": "It was the best moment of my life.", "ar": "كانت أجمل لحظة في حياتي." }
+          ]
+        },
+        "youngest": {
+          "forms": ["young", "younger"],
+          "ipa": "/ˈjʌŋɡɪst/", "pron_ar": "يانغِست", "pos": "adjective", "ar": "الأصغر سنًّا",
+          "examples": [
+            { "en": "She is the youngest in her family.", "ar": "هي الأصغر في عائلتها." },
+            { "en": "He became the youngest player on the team.", "ar": "أصبح أصغر لاعب في الفريق." }
+          ]
+        }
+      }
+    },
+    {
+      "id": "modi-canada",
+      "category": "Business",
+      "category_ar": "اقتصاد",
+      "title": "India's Modi Visits Canada as Ties Improve",
+      "title_ar": "مودي يزور كندا مع تحسّن العلاقات",
+      "source": "https://abcnews.com/international",
+      "sentences": [
+        { "en": "Indian Prime Minister Narendra Modi is visiting Canada.", "ar": "يزور رئيس الوزراء الهندي ناريندرا مودي كندا." },
+        { "en": "The two countries hope to reach a free trade deal.", "ar": "يأمل البلدان في التوصل إلى اتفاق للتجارة الحرة." },
+        { "en": "Relations were badly damaged two years ago, when both sides expelled diplomats.", "ar": "تضرّرت العلاقات بشدة قبل عامين، عندما طرد الجانبان دبلوماسيين." },
+        { "en": "The visit is a sign that ties between them are getting better.", "ar": "تُعدّ الزيارة مؤشرًا على أن العلاقات بينهما تتحسن." }
+      ],
+      "vocab": {
+        "trade": {
+          "forms": ["trades", "trading"],
+          "ipa": "/treɪd/", "pron_ar": "تريد", "pos": "noun", "ar": "تجارة",
+          "examples": [
+            { "en": "Trade between the two countries is growing.", "ar": "التجارة بين البلدين في نمو." },
+            { "en": "Tourism and trade are important here.", "ar": "السياحة والتجارة مهمتان هنا." }
+          ]
+        },
+        "deal": {
+          "forms": ["deals"],
+          "ipa": "/diːl/", "pron_ar": "ديل", "pos": "noun", "ar": "اتفاق، صفقة",
+          "examples": [
+            { "en": "They signed a new deal.", "ar": "وقّعوا اتفاقًا جديدًا." },
+            { "en": "That's a good deal!", "ar": "هذه صفقة جيدة!" }
+          ]
+        },
+        "reach": {
+          "forms": ["reached", "reaches", "reaching"],
+          "ipa": "/riːtʃ/", "pron_ar": "ريتش", "pos": "verb", "ar": "يصل إلى، يتوصّل إلى",
+          "examples": [
+            { "en": "They reached an agreement after long talks.", "ar": "توصّلوا إلى اتفاق بعد محادثات طويلة." },
+            { "en": "We reached the hotel at night.", "ar": "وصلنا إلى الفندق ليلًا." }
+          ]
+        },
+        "relations": {
+          "forms": ["relation", "relationship"],
+          "ipa": "/rɪˈleɪʃənz/", "pron_ar": "رِليشَنز", "pos": "noun (plural)", "ar": "علاقات",
+          "examples": [
+            { "en": "The two nations have good relations.", "ar": "تربط البلدين علاقات جيدة." },
+            { "en": "She works in public relations.", "ar": "تعمل في العلاقات العامة." }
+          ]
+        },
+        "damage": {
+          "forms": ["damaged", "damages", "damaging"],
+          "ipa": "/ˈdæmɪdʒ/", "pron_ar": "دامِج", "pos": "verb / noun", "ar": "يُتلف، يضرّ / ضرر",
+          "examples": [
+            { "en": "The storm damaged many houses.", "ar": "ألحقت العاصفة أضرارًا بالعديد من المنازل." },
+            { "en": "Smoking can damage your health.", "ar": "التدخين قد يضرّ بصحتك." }
+          ]
+        },
+        "expel": {
+          "forms": ["expelled", "expels", "expelling"],
+          "ipa": "/ɪkˈspel/", "pron_ar": "إكسپِل", "pos": "verb", "ar": "يطرد",
+          "examples": [
+            { "en": "The student was expelled from school.", "ar": "طُرد الطالب من المدرسة." },
+            { "en": "The country expelled two diplomats.", "ar": "طردت الدولة دبلوماسيَّين اثنين." }
+          ]
+        },
+        "diplomat": {
+          "forms": ["diplomats", "diplomatic"],
+          "ipa": "/ˈdɪpləmæt/", "pron_ar": "دِپلَمات", "pos": "noun", "ar": "دبلوماسي",
+          "examples": [
+            { "en": "Her father is a diplomat in Paris.", "ar": "والدها دبلوماسي في باريس." },
+            { "en": "Diplomats met to discuss the crisis.", "ar": "اجتمع دبلوماسيون لمناقشة الأزمة." }
+          ]
+        },
+        "sign": {
+          "forms": ["signs"],
+          "ipa": "/saɪn/", "pron_ar": "ساين", "pos": "noun", "ar": "علامة، مؤشر",
+          "examples": [
+            { "en": "Dark clouds are a sign of rain.", "ar": "الغيوم الداكنة علامة على المطر." },
+            { "en": "There are signs that the economy is improving.", "ar": "هناك مؤشرات على تحسّن الاقتصاد." }
+          ]
+        }
+      }
+    }
+  ]
+}

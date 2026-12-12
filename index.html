@@ -2,105 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>World News in English | أخبار العالم بالإنجليزية</title>
-  <meta name="claude:search" content="A daily world news reader for learning American English. Each story is shown sentence by sentence with an Arabic translation and audio buttons. Tapping any word opens a card with its meaning, pronunciation and example sentences. Similar to a bilingual graded news reader or vocabulary flashcard site.">
-  <meta name="description" content="أخبار عالمية يومية بالإنجليزية الأمريكية مع الترجمة العربية والنطق ومعاني الكلمات.">
-  <style>
-:root {
-  --bg: #f6f4ef;
-  --paper: #ffffff;
-  --ink: #1d232b;
-  --muted: #66707c;
-  --line: #e4e0d6;
-  --accent: #b3261e;
-  --accent-soft: #fbe9e7;
-  --hl: #fff1b8;
-  --blue: #1f4e8c;
-  --radius: 14px;
-  --en: Georgia, "Times New Roman", serif;
-  --ar: "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", sans-serif;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font-family: var(--ar); line-height: 1.7; }
-.wrap { max-width: 780px; margin: 0 auto; padding: 0 16px; }
-
-.top { background: var(--ink); color: #fff; position: sticky; top: 0; z-index: 5; }
-.top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; flex-wrap: wrap; }
-.brand { display: flex; flex-direction: column; line-height: 1.25; }
-.brand-en { font-family: var(--en); font-size: 1.3rem; font-weight: 700; direction: ltr; text-align: right; }
-.brand-ar { font-size: .85rem; opacity: .8; }
-.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-#voiceSelect { max-width: 210px; }
-.controls select { font: inherit; padding: 6px 10px; border-radius: 8px; border: 0; }
-.toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: .95rem; }
-.toggle input { width: 18px; height: 18px; accent-color: var(--accent); }
-
-.hint { color: var(--muted); font-size: .95rem; margin: 18px 0 8px; }
-.vocab-sample { background: var(--hl); padding: 0 4px; border-radius: 4px; }
-
-.article { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 20px 16px; margin: 16px 0; }
-.meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-.tag { font-size: .78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 99px; }
-.tag .en { display: inline-block; font-family: var(--en); margin-inline-start: 6px; direction: ltr; unicode-bidi: isolate; }
-.title-en { font-family: var(--en); font-size: 1.55rem; line-height: 1.3; margin: 6px 0 2px; direction: ltr; text-align: left; }
-.title-ar { font-size: 1.05rem; color: var(--muted); margin: 0 0 14px; }
-
-.sentence { padding: 10px 0; border-top: 1px dashed var(--line); }
-.sentence:first-of-type { border-top: 0; }
-.en-line { display: flex; gap: 10px; align-items: flex-start; direction: ltr; }
-.en-text { font-family: var(--en); font-size: 1.22rem; line-height: 1.75; flex: 1; text-align: left; }
-.ar-line { font-size: 1.02rem; color: #3b4450; margin-top: 2px; }
-body.no-ar .ar-line, body.no-ar .title-ar { display: none; }
-
-.w { cursor: pointer; border-radius: 4px; transition: background .15s; }
-.w:hover { background: #eef3fb; }
-.w.vocab { background: var(--hl); border-bottom: 2px solid #e2b93b; }
-.w.vocab:hover { background: #ffe58a; }
-.w.active { background: var(--blue) !important; color: #fff; }
-
-.icon-btn { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 1rem; display: inline-grid; place-items: center; }
-.icon-btn:hover { background: #eef3fb; }
-.icon-btn.playing { background: var(--blue); color: #fff; }
-
-.article-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
-.btn { font: inherit; font-size: .92rem; border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 6px 14px; cursor: pointer; }
-.btn:hover { background: #eef3fb; }
-.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-.source { font-size: .85rem; color: var(--muted); margin-inline-start: auto; }
-
-.words { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-.words h3 { font-size: .95rem; margin: 0 0 8px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; }
-.chip { font-family: var(--en); font-size: .95rem; background: var(--hl); border: 0; border-radius: 99px; padding: 4px 12px; cursor: pointer; }
-.chip:hover { background: #ffe58a; }
-
-.overlay { position: fixed; inset: 0; background: rgba(20, 24, 30, .45); z-index: 10; }
-.card { position: fixed; z-index: 11; left: 50%; bottom: 0; transform: translateX(-50%); width: min(560px, 100%); max-height: 85vh; overflow: auto; background: #fff; border-radius: 18px 18px 0 0; padding: 22px 20px 26px; box-shadow: 0 -8px 30px rgba(0,0,0,.18); }
-@media (min-width: 700px) { .card { bottom: auto; top: 50%; transform: translate(-50%, -50%); border-radius: 18px; } }
-.close { position: absolute; top: 10px; left: 12px; border: 0; background: none; font-size: 1.8rem; line-height: 1; cursor: pointer; color: var(--muted); }
-.card-word { font-family: var(--en); font-size: 2rem; font-weight: 700; direction: ltr; text-align: left; margin: 0; }
-.card-ipa { direction: ltr; text-align: left; color: var(--blue); font-size: 1.05rem; }
-.card-pron { color: var(--muted); font-size: .95rem; }
-.pos { font-family: var(--en); font-style: italic; color: var(--muted); font-size: .9rem; }
-.meaning { font-size: 1.3rem; font-weight: 700; margin: 10px 0; }
-.speak-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
-.examples h4 { margin: 10px 0 6px; font-size: .95rem; }
-.ex { background: #f6f8fb; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
-.ex .en-line .en-text { font-size: 1.05rem; }
-.ex .ar-line { font-size: .95rem; }
-.links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.links a { color: var(--blue); font-size: .92rem; }
-.note { color: var(--muted); font-size: .92rem; }
-
-.foot { color: var(--muted); font-size: .85rem; padding-bottom: 30px; }
-.empty { text-align: center; color: var(--muted); padding: 40px 0; }
-.voice-note { background: #fff4e5; border: 1px solid #f3c27a; border-radius: 10px; padding: 10px 14px; font-size: .93rem; }
-.rec-tag { color: #1b7f4a; font-size: .88rem; margin: -6px 0 10px; }
-.btn.playing { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-</style>
+  <meta name="description" content="أخبار عالمية يومية بالإنجليزية الأمريكية مع الترجمة العربية والنطق ومعاني الكلمات، وأخبار حيّة من BBC وThe Guardian، وحفظ الكلمات ومراجعتها.">
+  <meta name="theme-color" content="#1d232b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="World News English">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="top">
@@ -118,16 +27,34 @@ body.no-ar .ar-line, body.no-ar .title-ar { display: none; }
         </label>
       </div>
     </div>
+    <nav class="wrap tabs" aria-label="الأقسام">
+      <button class="tab on" data-tab="lessons">📘 دروس اليوم</button>
+      <button class="tab" data-tab="live">🌍 أخبار حيّة</button>
+      <button class="tab" data-tab="vocab">⭐ كلماتي <span class="count" id="wordCount" hidden>0</span></button>
+    </nav>
   </header>
 
   <main class="wrap">
-    <p class="hint">اضغط على أي كلمة لمعرفة معناها ونطقها وأمثلة عليها. الكلمات <mark class="vocab-sample">المظلّلة</mark> هي كلمات اليوم المهمة.</p>
     <p id="voiceNote" class="voice-note" hidden></p>
-    <div id="articles"></div>
+
+    <section id="view-lessons">
+      <p class="hint">اضغط على أي كلمة لمعرفة معناها ونطقها وأمثلة عليها. الكلمات <mark class="vocab-sample">المظلّلة</mark> هي كلمات اليوم المهمة.</p>
+      <div id="articles"></div>
+    </section>
+
+    <section id="view-live" hidden>
+      <p class="hint">أخبار حقيقية تتجدّد تلقائيًا من مواقع الأخبار العالمية، بلغتها الأصلية. الترجمة هنا آلية.</p>
+      <div class="src-chips" id="srcChips"></div>
+      <div id="live"></div>
+    </section>
+
+    <section id="view-vocab" hidden>
+      <div id="vocab"></div>
+    </section>
   </main>
 
   <footer class="wrap foot">
-    <p>الأخبار مكتوبة بلغة مبسّطة لتعلّم الإنجليزية، مع رابط للمصدر الأصلي في كل خبر.</p>
+    <p>دروس اليوم مكتوبة بلغة مبسّطة لتعلّم الإنجليزية. الأخبار الحيّة من مصادرها الأصلية، وكل خبر فيه رابط لمصدره.</p>
   </footer>
 
   <!-- Word card -->
@@ -136,409 +63,8 @@ body.no-ar .ar-line, body.no-ar .title-ar { display: none; }
     <button class="close" id="closeCard" aria-label="إغلاق">×</button>
     <div id="cardBody"></div>
   </section>
+  <div id="toast" class="toast" role="status"></div>
 
-  <script>window.__NEWS__={"2026-12-12": {"date": "2026-12-12", "articles": [{"id": "israel-new-pm", "category": "Politics", "category_ar": "سياسة", "title": "Israel Has a New Prime Minister", "title_ar": "إسرائيل لديها رئيس وزراء جديد", "source": "https://www.nbcnews.com/world", "sentences": [{"en": "Gadi Eisenkot has been sworn in as the new prime minister of Israel.", "ar": "أدّى غادي آيزنكوت اليمين رئيسًا جديدًا لوزراء إسرائيل."}, {"en": "His coalition government won a confidence vote in parliament.", "ar": "فازت حكومته الائتلافية بتصويت على الثقة في البرلمان."}, {"en": "The vote ended Benjamin Netanyahu's long time in power.", "ar": "أنهى التصويت فترة بنيامين نتنياهو الطويلة في السلطة."}, {"en": "Eisenkot is a former head of the Israeli army.", "ar": "آيزنكوت رئيس سابق لأركان الجيش الإسرائيلي."}, {"en": "One of his first tasks will be repairing ties with the United States.", "ar": "ستكون إحدى مهامه الأولى إصلاح العلاقات مع الولايات المتحدة."}], "vocab": {"sworn in": {"forms": ["sworn", "swear", "swore"], "ipa": "/swɔːrn ɪn/", "pron_ar": "سوورن إن", "pos": "phrasal verb", "ar": "أدّى اليمين (لتولّي منصب)", "examples": [{"en": "The new mayor was sworn in on Monday.", "ar": "أدّى رئيس البلدية الجديد اليمين يوم الإثنين."}, {"en": "She will be sworn in as a judge next week.", "ar": "ستؤدي اليمين قاضيةً الأسبوع المقبل."}]}, "coalition": {"forms": ["coalitions"], "ipa": "/ˌkoʊəˈlɪʃən/", "pron_ar": "كوأَلِشَن", "pos": "noun", "ar": "ائتلاف، تحالف", "examples": [{"en": "Three parties formed a coalition.", "ar": "شكّلت ثلاثة أحزاب ائتلافًا."}, {"en": "The coalition has a small majority.", "ar": "يملك الائتلاف أغلبية صغيرة."}]}, "confidence vote": {"forms": ["confidence", "vote", "votes", "voted"], "ipa": "/ˈkɑːnfɪdəns voʊt/", "pron_ar": "كانفِدِنس ڤوت", "pos": "noun", "ar": "تصويت على الثقة", "examples": [{"en": "The government lost a confidence vote.", "ar": "خسرت الحكومة تصويتًا على الثقة."}, {"en": "Parliament will hold a confidence vote tomorrow.", "ar": "سيُجري البرلمان تصويتًا على الثقة غدًا."}]}, "parliament": {"forms": ["parliaments"], "ipa": "/ˈpɑːrləmənt/", "pron_ar": "پارلَمَنت", "pos": "noun", "ar": "برلمان", "examples": [{"en": "Parliament passed the new law.", "ar": "أقرّ البرلمان القانون الجديد."}, {"en": "She was elected to parliament in 2020.", "ar": "انتُخبت للبرلمان عام 2020."}]}, "power": {"forms": ["powers"], "ipa": "/ˈpaʊər/", "pron_ar": "پاوَر", "pos": "noun", "ar": "سلطة، قوة", "examples": [{"en": "The party has been in power for ten years.", "ar": "الحزب في السلطة منذ عشر سنوات."}, {"en": "Knowledge is power.", "ar": "المعرفة قوة."}]}, "former": {"forms": [], "ipa": "/ˈfɔːrmər/", "pron_ar": "فورمَر", "pos": "adjective", "ar": "سابق", "examples": [{"en": "He is a former teacher.", "ar": "هو معلّم سابق."}, {"en": "The former president gave a speech.", "ar": "ألقى الرئيس السابق خطابًا."}]}, "repair": {"forms": ["repairing", "repaired", "repairs"], "ipa": "/rɪˈper/", "pron_ar": "رِپير", "pos": "verb", "ar": "يُصلح، يرمّم", "examples": [{"en": "They need to repair the roof.", "ar": "يحتاجون إلى إصلاح السقف."}, {"en": "It takes time to repair trust.", "ar": "إصلاح الثقة يحتاج وقتًا."}]}, "ties": {"forms": ["tie"], "ipa": "/taɪz/", "pron_ar": "تايز", "pos": "noun (plural)", "ar": "علاقات، روابط", "examples": [{"en": "The two countries have strong ties.", "ar": "تربط البلدين علاقات قوية."}, {"en": "He cut ties with his old company.", "ar": "قطع علاقاته مع شركته القديمة."}]}}}, {"id": "japan-defense", "category": "World", "category_ar": "العالم", "title": "Japan Plans Record Defense Spending", "title_ar": "اليابان تخطط لإنفاق دفاعي قياسي", "source": "https://www.nbcnews.com/world", "sentences": [{"en": "Japan has announced record defense spending to build up its military.", "ar": "أعلنت اليابان عن إنفاق دفاعي قياسي لتعزيز قوتها العسكرية."}, {"en": "This is the most money the country has ever planned for defense.", "ar": "هذا أكبر مبلغ خطّطت له البلاد للدفاع على الإطلاق."}, {"en": "Japan says it faces a more difficult security situation in its region.", "ar": "تقول اليابان إنها تواجه وضعًا أمنيًا أصعب في منطقتها."}, {"en": "The plan shows how seriously Tokyo takes security in East Asia.", "ar": "تُظهر الخطة مدى جدية طوكيو في التعامل مع الأمن في شرق آسيا."}], "vocab": {"announce": {"forms": ["announced", "announces", "announcing"], "ipa": "/əˈnaʊns/", "pron_ar": "أَناونس", "pos": "verb", "ar": "يُعلن", "examples": [{"en": "The company announced a new phone.", "ar": "أعلنت الشركة عن هاتف جديد."}, {"en": "They will announce the winner tonight.", "ar": "سيعلنون اسم الفائز الليلة."}]}, "record": {"forms": ["records"], "ipa": "/ˈrekərd/", "pron_ar": "ريكَرد", "pos": "adjective / noun", "ar": "قياسي / رقم قياسي", "examples": [{"en": "Sales reached a record high.", "ar": "وصلت المبيعات إلى مستوى قياسي."}, {"en": "She broke the world record.", "ar": "حطّمت الرقم القياسي العالمي."}]}, "defense": {"forms": ["defenses"], "ipa": "/dɪˈfens/", "pron_ar": "دِفِنس", "pos": "noun", "ar": "دفاع", "examples": [{"en": "The country spends a lot on defense.", "ar": "تنفق البلاد كثيرًا على الدفاع."}, {"en": "Exercise is a good defense against stress.", "ar": "الرياضة وسيلة جيدة للوقاية من التوتر."}]}, "spending": {"forms": ["spend", "spends", "spent"], "ipa": "/ˈspendɪŋ/", "pron_ar": "سپِندِنغ", "pos": "noun", "ar": "إنفاق", "examples": [{"en": "Government spending went up this year.", "ar": "ارتفع الإنفاق الحكومي هذا العام."}, {"en": "We need to cut our spending.", "ar": "علينا تقليل إنفاقنا."}]}, "military": {"forms": [], "ipa": "/ˈmɪləteri/", "pron_ar": "مِلِتيري", "pos": "noun / adjective", "ar": "الجيش، القوات المسلحة / عسكري", "examples": [{"en": "He served in the military for five years.", "ar": "خدم في الجيش خمس سنوات."}, {"en": "It was a military plane.", "ar": "كانت طائرة عسكرية."}]}, "security": {"forms": [], "ipa": "/sɪˈkjʊrəti/", "pron_ar": "سِكيورِتي", "pos": "noun", "ar": "أمن", "examples": [{"en": "Airport security is very strict.", "ar": "الأمن في المطار صارم جدًا."}, {"en": "Job security is important to me.", "ar": "الأمان الوظيفي مهم بالنسبة لي."}]}, "region": {"forms": ["regions", "regional"], "ipa": "/ˈriːdʒən/", "pron_ar": "ريجَن", "pos": "noun", "ar": "منطقة، إقليم", "examples": [{"en": "It rains a lot in this region.", "ar": "تمطر كثيرًا في هذه المنطقة."}, {"en": "The region is famous for its coffee.", "ar": "تشتهر المنطقة بقهوتها."}]}, "seriously": {"forms": ["serious"], "ipa": "/ˈsɪriəsli/", "pron_ar": "سيريَسلي", "pos": "adverb", "ar": "بجدية", "examples": [{"en": "Please take this seriously.", "ar": "من فضلك خذ هذا الأمر بجدية."}, {"en": "He was seriously hurt.", "ar": "أُصيب إصابة خطيرة."}]}}}, {"id": "ethiopia-elephant", "category": "Science", "category_ar": "علوم", "title": "Ancient Elephant Butchery Found in Ethiopia", "title_ar": "اكتشاف أقدم دليل على تقطيع لحم الفيلة في إثيوبيا", "source": "https://abcnews.com/international", "sentences": [{"en": "Researchers in Ethiopia have found the oldest known evidence of elephant butchery.", "ar": "عثر باحثون في إثيوبيا على أقدم دليل معروف على تقطيع لحم الفيلة."}, {"en": "The find is about 2.6 million years old.", "ar": "يعود هذا الاكتشاف إلى نحو 2.6 مليون سنة."}, {"en": "It shows that early human relatives cut meat from elephants.", "ar": "ويُظهر أن أقارب الإنسان الأوائل كانوا يقطعون اللحم من الفيلة."}, {"en": "Discoveries like this help us understand how our ancestors found food.", "ar": "تساعدنا اكتشافات كهذه على فهم كيف كان أسلافنا يحصلون على الطعام."}], "vocab": {"researcher": {"forms": ["researchers", "research"], "ipa": "/ˈriːsɜːrtʃər/", "pron_ar": "ريسِرتشَر", "pos": "noun", "ar": "باحث", "examples": [{"en": "The researchers published their results.", "ar": "نشر الباحثون نتائجهم."}, {"en": "She works as a cancer researcher.", "ar": "تعمل باحثةً في مجال السرطان."}]}, "evidence": {"forms": [], "ipa": "/ˈevɪdəns/", "pron_ar": "إيڤِدَنس", "pos": "noun", "ar": "دليل، أدلة", "examples": [{"en": "There is no evidence that he did it.", "ar": "لا يوجد دليل على أنه فعلها."}, {"en": "The police found new evidence.", "ar": "عثرت الشرطة على أدلة جديدة."}]}, "butchery": {"forms": ["butcher", "butchered"], "ipa": "/ˈbʊtʃəri/", "pron_ar": "بُتشَري", "pos": "noun", "ar": "تقطيع اللحم، الجزارة", "examples": [{"en": "The bones show signs of butchery.", "ar": "تُظهر العظام آثار تقطيع اللحم."}, {"en": "My uncle is a butcher.", "ar": "عمّي جزّار."}]}, "million": {"forms": ["millions"], "ipa": "/ˈmɪljən/", "pron_ar": "مِليَن", "pos": "number", "ar": "مليون", "examples": [{"en": "The city has two million people.", "ar": "يبلغ عدد سكان المدينة مليوني نسمة."}, {"en": "Millions of fans watched the game.", "ar": "شاهد الملايين من المشجعين المباراة."}]}, "relative": {"forms": ["relatives"], "ipa": "/ˈrelətɪv/", "pron_ar": "ريلَتِڤ", "pos": "noun", "ar": "قريب (من الأقارب)", "examples": [{"en": "We visited our relatives during the holiday.", "ar": "زرنا أقاربنا خلال العطلة."}, {"en": "The wolf is a close relative of the dog.", "ar": "الذئب قريب جدًا من الكلب."}]}, "discovery": {"forms": ["discoveries", "discover", "discovered"], "ipa": "/dɪˈskʌvəri/", "pron_ar": "دِسكاڤَري", "pos": "noun", "ar": "اكتشاف", "examples": [{"en": "It was an important discovery.", "ar": "كان اكتشافًا مهمًا."}, {"en": "Scientists made a new discovery in space.", "ar": "توصّل العلماء إلى اكتشاف جديد في الفضاء."}]}, "ancestor": {"forms": ["ancestors"], "ipa": "/ˈænsestər/", "pron_ar": "آنسِستَر", "pos": "noun", "ar": "سَلَف، جَدّ", "examples": [{"en": "Our ancestors lived in this valley.", "ar": "عاش أسلافنا في هذا الوادي."}, {"en": "He learned about his ancestors.", "ar": "تعرّف على أجداده."}]}}}, {"id": "chess-champion", "category": "Sports", "category_ar": "رياضة", "title": "Uzbekistan Celebrates a New Chess Champion", "title_ar": "أوزبكستان تحتفل ببطل جديد للشطرنج", "source": "https://www.euronews.com/news/international", "sentences": [{"en": "Javokhir Sindarov of Uzbekistan is the new world chess champion.", "ar": "أصبح جافوخير سينداروف من أوزبكستان بطل العالم الجديد في الشطرنج."}, {"en": "He defeated India's Gukesh, who held the title before him.", "ar": "تغلّب على الهندي غوكيش، الذي كان يحمل اللقب قبله."}, {"en": "The win is a historic moment for chess in Uzbekistan.", "ar": "يُعدّ هذا الفوز لحظة تاريخية للشطرنج في أوزبكستان."}, {"en": "Sindarov is one of the youngest top players in the world.", "ar": "سينداروف من أصغر اللاعبين المتميزين في العالم سنًا."}], "vocab": {"champion": {"forms": ["champions", "championship"], "ipa": "/ˈtʃæmpiən/", "pron_ar": "تشامپيَن", "pos": "noun", "ar": "بطل", "examples": [{"en": "She is the national tennis champion.", "ar": "هي بطلة التنس الوطنية."}, {"en": "The champions lifted the trophy.", "ar": "رفع الأبطال الكأس."}]}, "defeat": {"forms": ["defeated", "defeats", "defeating"], "ipa": "/dɪˈfiːt/", "pron_ar": "دِفيت", "pos": "verb", "ar": "يهزم، يتغلّب على", "examples": [{"en": "Our team defeated them 3 to 1.", "ar": "هزم فريقنا خصمه بنتيجة 3 مقابل 1."}, {"en": "It is hard to defeat a strong player.", "ar": "من الصعب هزيمة لاعب قوي."}]}, "title": {"forms": ["titles"], "ipa": "/ˈtaɪtl/", "pron_ar": "تايتِل", "pos": "noun", "ar": "لقب؛ عنوان", "examples": [{"en": "He won the title three times.", "ar": "فاز باللقب ثلاث مرات."}, {"en": "What is the title of the book?", "ar": "ما عنوان الكتاب؟"}]}, "historic": {"forms": ["history", "historical"], "ipa": "/hɪˈstɔːrɪk/", "pron_ar": "هِستورِك", "pos": "adjective", "ar": "تاريخي (مهم جدًا)", "examples": [{"en": "It was a historic day for the country.", "ar": "كان يومًا تاريخيًا للبلاد."}, {"en": "They signed a historic agreement.", "ar": "وقّعوا اتفاقًا تاريخيًا."}]}, "moment": {"forms": ["moments"], "ipa": "/ˈmoʊmənt/", "pron_ar": "مومَنت", "pos": "noun", "ar": "لحظة", "examples": [{"en": "Wait a moment, please.", "ar": "انتظر لحظة من فضلك."}, {"en": "It was the best moment of my life.", "ar": "كانت أجمل لحظة في حياتي."}]}, "youngest": {"forms": ["young", "younger"], "ipa": "/ˈjʌŋɡɪst/", "pron_ar": "يانغِست", "pos": "adjective", "ar": "الأصغر سنًّا", "examples": [{"en": "She is the youngest in her family.", "ar": "هي الأصغر في عائلتها."}, {"en": "He became the youngest player on the team.", "ar": "أصبح أصغر لاعب في الفريق."}]}}}, {"id": "modi-canada", "category": "Business", "category_ar": "اقتصاد", "title": "India's Modi Visits Canada as Ties Improve", "title_ar": "مودي يزور كندا مع تحسّن العلاقات", "source": "https://abcnews.com/international", "sentences": [{"en": "Indian Prime Minister Narendra Modi is visiting Canada.", "ar": "يزور رئيس الوزراء الهندي ناريندرا مودي كندا."}, {"en": "The two countries hope to reach a free trade deal.", "ar": "يأمل البلدان في التوصل إلى اتفاق للتجارة الحرة."}, {"en": "Relations were badly damaged two years ago, when both sides expelled diplomats.", "ar": "تضرّرت العلاقات بشدة قبل عامين، عندما طرد الجانبان دبلوماسيين."}, {"en": "The visit is a sign that ties between them are getting better.", "ar": "تُعدّ الزيارة مؤشرًا على أن العلاقات بينهما تتحسن."}], "vocab": {"trade": {"forms": ["trades", "trading"], "ipa": "/treɪd/", "pron_ar": "تريد", "pos": "noun", "ar": "تجارة", "examples": [{"en": "Trade between the two countries is growing.", "ar": "التجارة بين البلدين في نمو."}, {"en": "Tourism and trade are important here.", "ar": "السياحة والتجارة مهمتان هنا."}]}, "deal": {"forms": ["deals"], "ipa": "/diːl/", "pron_ar": "ديل", "pos": "noun", "ar": "اتفاق، صفقة", "examples": [{"en": "They signed a new deal.", "ar": "وقّعوا اتفاقًا جديدًا."}, {"en": "That's a good deal!", "ar": "هذه صفقة جيدة!"}]}, "reach": {"forms": ["reached", "reaches", "reaching"], "ipa": "/riːtʃ/", "pron_ar": "ريتش", "pos": "verb", "ar": "يصل إلى، يتوصّل إلى", "examples": [{"en": "They reached an agreement after long talks.", "ar": "توصّلوا إلى اتفاق بعد محادثات طويلة."}, {"en": "We reached the hotel at night.", "ar": "وصلنا إلى الفندق ليلًا."}]}, "relations": {"forms": ["relation", "relationship"], "ipa": "/rɪˈleɪʃənz/", "pron_ar": "رِليشَنز", "pos": "noun (plural)", "ar": "علاقات", "examples": [{"en": "The two nations have good relations.", "ar": "تربط البلدين علاقات جيدة."}, {"en": "She works in public relations.", "ar": "تعمل في العلاقات العامة."}]}, "damage": {"forms": ["damaged", "damages", "damaging"], "ipa": "/ˈdæmɪdʒ/", "pron_ar": "دامِج", "pos": "verb / noun", "ar": "يُتلف، يضرّ / ضرر", "examples": [{"en": "The storm damaged many houses.", "ar": "ألحقت العاصفة أضرارًا بالعديد من المنازل."}, {"en": "Smoking can damage your health.", "ar": "التدخين قد يضرّ بصحتك."}]}, "expel": {"forms": ["expelled", "expels", "expelling"], "ipa": "/ɪkˈspel/", "pron_ar": "إكسپِل", "pos": "verb", "ar": "يطرد", "examples": [{"en": "The student was expelled from school.", "ar": "طُرد الطالب من المدرسة."}, {"en": "The country expelled two diplomats.", "ar": "طردت الدولة دبلوماسيَّين اثنين."}]}, "diplomat": {"forms": ["diplomats", "diplomatic"], "ipa": "/ˈdɪpləmæt/", "pron_ar": "دِپلَمات", "pos": "noun", "ar": "دبلوماسي", "examples": [{"en": "Her father is a diplomat in Paris.", "ar": "والدها دبلوماسي في باريس."}, {"en": "Diplomats met to discuss the crisis.", "ar": "اجتمع دبلوماسيون لمناقشة الأزمة."}]}, "sign": {"forms": ["signs"], "ipa": "/saɪn/", "pron_ar": "ساين", "pos": "noun", "ar": "علامة، مؤشر", "examples": [{"en": "Dark clouds are a sign of rain.", "ar": "الغيوم الداكنة علامة على المطر."}, {"en": "There are signs that the economy is improving.", "ar": "هناك مؤشرات على تحسّن الاقتصاد."}]}}}]}};</script>
-<script>
-/* World News English — daily news with Arabic translation, pronunciation and word cards. */
-(function () {
-  "use strict";
-
-  const $ = (s) => document.querySelector(s);
-  const articlesEl = $("#articles");
-  const dateSelect = $("#dateSelect");
-  const toggleAr = $("#toggleAr");
-  const card = $("#card");
-  const cardBody = $("#cardBody");
-  const overlay = $("#overlay");
-
-  let wordMap = {};      // lowercased form -> {key, entry}
-  let activeWordEl = null;
-
-  const esc = (s) =>
-    String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  /* ---------- Speech (American English) ---------- */
-  const hasTTS = "speechSynthesis" in window;
-  const voiceSelect = $("#voiceSelect");
-  const voiceNote = $("#voiceNote");
-  let usVoice = null;
-  let enVoices = [];
-  let currentAudio = null;
-
-  function showNote(html) {
-    if (!voiceNote) return;
-    voiceNote.innerHTML = html;
-    voiceNote.hidden = !html;
-  }
-
-  // Higher score = clearer voice. Only English voices are ever used.
-  function voiceScore(v) {
-    let s = 0;
-    if (/^en[-_]US/i.test(v.lang)) s += 100;
-    else if (/^en[-_](GB|CA|AU)/i.test(v.lang)) s += 40;
-    if (/natural|neural|online|premium|enhanced/i.test(v.name)) s += 50;
-    if (/Google US English/i.test(v.name)) s += 45;
-    if (/Samantha|Ava|Allison|Aria|Jenny|Guy|Michelle|Zira|Alex/i.test(v.name)) s += 30;
-    if (/compact|novelty|Albert|Bad News|Bells|Boing|Bubbles|Cellos|Jester|Organ|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Kathy|Superstar|Grandma|Grandpa|eSpeak/i.test(v.name)) s -= 80;
-    return s;
-  }
-
-  function loadVoices() {
-    if (!hasTTS) return;
-    const all = speechSynthesis.getVoices();
-    enVoices = all.filter((v) => /^en([-_]|$)/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a));
-    let saved = null;
-    try { saved = localStorage.getItem("voiceURI"); } catch (e) {}
-    usVoice = enVoices.find((v) => v.voiceURI === saved) || enVoices[0] || null;
-    if (voiceSelect) {
-      voiceSelect.innerHTML = enVoices.length
-        ? enVoices.map((v, i) => `<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join("")
-        : '<option value="">لا يوجد صوت إنجليزي</option>';
-      if (usVoice) voiceSelect.value = String(enVoices.indexOf(usVoice));
-    }
-    if (all.length && !enVoices.length) {
-      showNote("جهازك لا يحتوي على صوت إنجليزي، لذلك قد يكون النطق غير مفهوم. أضف صوتًا إنجليزيًا (أمريكيًا) من إعدادات الجهاز: <b>الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات</b> في الآيفون، أو <b>الإعدادات ← الوقت واللغة ← الكلام</b> في ويندوز. أو افتح الموقع في متصفح Chrome.");
-    } else {
-      showNote("");
-    }
-  }
-  if (hasTTS) {
-    loadVoices();
-    speechSynthesis.onvoiceschanged = loadVoices;
-    setTimeout(loadVoices, 800);
-  }
-  if (voiceSelect) {
-    voiceSelect.addEventListener("change", () => {
-      usVoice = enVoices[Number(voiceSelect.value)] || usVoice;
-      try { if (usVoice) localStorage.setItem("voiceURI", usVoice.voiceURI); } catch (e) {}
-      speak("Hello! This is how I sound. Welcome to World News English.", 0.95);
-    });
-  }
-
-  function stopAll() {
-    if (hasTTS) speechSynthesis.cancel();
-    if (currentAudio) { currentAudio.pause(); currentAudio = null; }
-    document.querySelectorAll(".playing").forEach((b) => b.classList.remove("playing"));
-  }
-
-  // text can be a string or an array of sentences (spoken one after another:
-  // long single utterances get cut off in Chrome).
-  function speak(text, rate, btn) {
-    if (!hasTTS) {
-      showNote("المتصفح لا يدعم النطق الصوتي. جرّب Chrome أو Safari.");
-      return;
-    }
-    stopAll();
-    if (!usVoice) loadVoices();
-    const parts = Array.isArray(text) ? text : [text];
-    if (btn) btn.classList.add("playing");
-    parts.forEach((p, i) => {
-      const u = new SpeechSynthesisUtterance(p);
-      u.lang = usVoice ? usVoice.lang : "en-US";
-      if (usVoice) u.voice = usVoice;
-      u.rate = rate || 0.95;
-      if (i === parts.length - 1 && btn) u.onend = u.onerror = () => btn.classList.remove("playing");
-      speechSynthesis.speak(u);
-    });
-  }
-
-  /* ---------- Real human recordings for single words ----------
-     Uses the free Dictionary API (works on GitHub Pages; falls back to the
-     device voice anywhere it is blocked). */
-  const audioCache = {};
-  async function findRecording(word) {
-    const w = word.toLowerCase().trim();
-    if (!/^[a-z'-]+$/.test(w)) return null;
-    if (w in audioCache) return audioCache[w];
-    try {
-      const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w));
-      if (!r.ok) throw 0;
-      const data = await r.json();
-      const list = [];
-      data.forEach((e) => (e.phonetics || []).forEach((p) => p.audio && list.push(p.audio)));
-      const url = list.find((a) => /-us\.mp3/i.test(a)) || list.find((a) => /-uk\.mp3/i.test(a)) || list[0] || null;
-      audioCache[w] = url ? url.replace(/^\/\//, "https://") : null;
-    } catch (e) {
-      audioCache[w] = null;
-    }
-    return audioCache[w];
-  }
-  function playRecording(url, btn) {
-    stopAll();
-    return new Promise((resolve, reject) => {
-      const a = new Audio(url);
-      currentAudio = a;
-      if (btn) btn.classList.add("playing");
-      a.onended = () => { if (btn) btn.classList.remove("playing"); resolve(); };
-      a.onerror = () => { if (btn) btn.classList.remove("playing"); reject(); };
-      a.play().catch((e) => { if (btn) btn.classList.remove("playing"); reject(e); });
-    });
-  }
-  // Say a single word: human recording if available, otherwise the device voice.
-  async function sayWord(word, btn) {
-    const url = await findRecording(word);
-    if (url) {
-      try { await playRecording(url, btn); return true; } catch (e) {}
-    }
-    speak(word, 0.85, btn);
-    return false;
-  }
-
-  /* ---------- Helpers ---------- */
-
-  function normalize(w) {
-    return w.toLowerCase().replace(/[’]/g, "'").replace(/'s$/, "").replace(/^'+|'+$/g, "");
-  }
-
-  function buildWordMap(articles) {
-    wordMap = {};
-    articles.forEach((a) => {
-      Object.entries(a.vocab || {}).forEach(([key, entry]) => {
-        const add = (f) => { const k = normalize(f); if (!wordMap[k]) wordMap[k] = { key, entry }; };
-        add(key);
-        key.split(/\s+/).forEach((part, i) => { if (i === 0) add(part); });
-        (entry.forms || []).forEach(add);
-      });
-    });
-  }
-
-  function tokenize(sentence) {
-    // Split into words and non-words, keep everything for display.
-    return sentence.split(/([A-Za-z][A-Za-z'’-]*)/).map((part, i) =>
-      i % 2 === 1 ? { word: part } : { text: part }
-    );
-  }
-
-  function renderEnglish(sentence) {
-    return tokenize(sentence)
-      .map((t) => {
-        if (t.text !== undefined) return esc(t.text);
-        const n = normalize(t.word);
-        const known = wordMap[n];
-        return `<span class="w${known ? " vocab" : ""}" data-w="${esc(t.word)}" tabindex="0" role="button">${esc(t.word)}</span>`;
-      })
-      .join("");
-  }
-
-  /* ---------- Rendering ---------- */
-  function renderDay(data) {
-    buildWordMap(data.articles);
-    if (!data.articles.length) {
-      articlesEl.innerHTML = '<p class="empty">لا توجد أخبار لهذا اليوم.</p>';
-      return;
-    }
-    articlesEl.innerHTML = data.articles
-      .map((a, ai) => {
-        const sentences = a.sentences
-          .map(
-            (s, si) => `
-          <div class="sentence">
-            <div class="en-line">
-              <button class="icon-btn" data-say="${ai}:${si}" aria-label="استمع للجملة" title="استمع">🔊</button>
-              <div class="en-text">${renderEnglish(s.en)}</div>
-            </div>
-            <div class="ar-line">${esc(s.ar)}</div>
-          </div>`
-          )
-          .join("");
-        const chips = Object.keys(a.vocab || {})
-          .map((k) => `<button class="chip" data-key="${esc(k)}">${esc(k)}</button>`)
-          .join("");
-        let host = "";
-        try { host = new URL(a.source).hostname.replace(/^www\./, ""); } catch (e) {}
-        return `
-        <article class="article" id="${esc(a.id)}">
-          <div class="meta">
-            <span class="tag">${esc(a.category_ar)} · <span class="en">${esc(a.category)}</span></span>
-          </div>
-          <h2 class="title-en">${renderEnglish(a.title)}</h2>
-          <p class="title-ar">${esc(a.title_ar)}</p>
-          ${sentences}
-          <div class="article-actions">
-            <button class="btn primary" data-readall="${ai}">▶ استمع للخبر كاملًا</button>
-            <button class="btn" data-readall="${ai}" data-slow="1">🐢 ببطء</button>
-            ${a.source ? `<a class="source" href="${esc(a.source)}" target="_blank" rel="noopener">المصدر: ${esc(host)}</a>` : ""}
-          </div>
-          ${chips ? `<div class="words"><h3>كلمات الخبر</h3><div class="chips">${chips}</div></div>` : ""}
-        </article>`;
-      })
-      .join("");
-    currentData = data;
-  }
-
-  let currentData = null;
-
-  /* ---------- Word card ---------- */
-  function exampleHtml(ex) {
-    return `<div class="ex">
-      <div class="en-line">
-        <button class="icon-btn" data-speak="${esc(ex.en)}" aria-label="استمع">🔊</button>
-        <div class="en-text">${esc(ex.en)}</div>
-      </div>
-      <div class="ar-line">${esc(ex.ar)}</div>
-    </div>`;
-  }
-
-  function openCard(rawWord, forcedKey) {
-    let found = null;
-    if (forcedKey) {
-      currentData.articles.some((a) => {
-        if (a.vocab && a.vocab[forcedKey]) { found = { key: forcedKey, entry: a.vocab[forcedKey] }; return true; }
-        return false;
-      });
-    } else {
-      found = wordMap[normalize(rawWord)];
-    }
-    const display = found ? found.key : rawWord;
-    const enc = encodeURIComponent(display);
-    const links = `
-      <div class="links">
-        <a href="https://translate.google.com/?sl=en&tl=ar&text=${enc}" target="_blank" rel="noopener">ترجمة Google</a>
-        <a href="https://dictionary.cambridge.org/dictionary/english-arabic/${encodeURIComponent(display.toLowerCase().replace(/\s+/g, "-"))}" target="_blank" rel="noopener">قاموس كامبريدج</a>
-        <a href="https://youglish.com/pronounce/${enc}/english/us" target="_blank" rel="noopener">اسمعها في فيديوهات (YouGlish)</a>
-      </div>`;
-
-    if (found) {
-      const e = found.entry;
-      cardBody.innerHTML = `
-        <p class="card-word">${esc(found.key)}</p>
-        <div class="card-ipa" dir="ltr">${esc(e.ipa || "")} <span class="pos">${esc(e.pos || "")}</span></div>
-        ${e.pron_ar ? `<div class="card-pron">النطق التقريبي: ${esc(e.pron_ar)}</div>` : ""}
-        <div class="meaning">${esc(e.ar)}</div>
-        <div class="speak-row">
-          <button class="btn primary" data-word="${esc(found.key)}">🔊 استمع</button>
-          <button class="btn" data-speak="${esc(found.key)}" data-slow="1">🐢 ببطء</button>
-        </div>
-        ${e.examples && e.examples.length ? `<div class="examples"><h4>أمثلة</h4>${e.examples.map(exampleHtml).join("")}</div>` : ""}
-        ${links}`;
-    } else {
-      cardBody.innerHTML = `
-        <p class="card-word">${esc(rawWord)}</p>
-        <div class="speak-row">
-          <button class="btn primary" data-word="${esc(rawWord)}">🔊 استمع</button>
-          <button class="btn" data-speak="${esc(rawWord)}" data-slow="1">🐢 ببطء</button>
-        </div>
-        <p class="note">هذه الكلمة ليست ضمن كلمات اليوم. استمع لنطقها، أو افتح أحد الروابط لمعرفة معناها:</p>
-        ${links}`;
-    }
-    overlay.hidden = false;
-    card.hidden = false;
-    const mainBtn = cardBody.querySelector("[data-word]");
-    sayWord(display, mainBtn).then((human) => {
-      if (human && !card.hidden) {
-        const tag = document.createElement("div");
-        tag.className = "rec-tag";
-        tag.textContent = "🎙️ نطق بصوت بشري حقيقي (أمريكي)";
-        mainBtn.parentNode.after(tag);
-      }
-    });
-  }
-
-  function closeCard() {
-    stopAll();
-    card.hidden = true;
-    overlay.hidden = true;
-    if (activeWordEl) activeWordEl.classList.remove("active");
-    activeWordEl = null;
-  }
-
-  /* ---------- Events ---------- */
-  document.addEventListener("click", (ev) => {
-    const t = ev.target;
-    const w = t.closest(".w");
-    if (w) {
-      if (activeWordEl) activeWordEl.classList.remove("active");
-      activeWordEl = w;
-      w.classList.add("active");
-      openCard(w.dataset.w);
-      return;
-    }
-    const chip = t.closest(".chip");
-    if (chip) { openCard(chip.dataset.key, chip.dataset.key); return; }
-
-    const say = t.closest("[data-say]");
-    if (say) {
-      const [ai, si] = say.dataset.say.split(":").map(Number);
-      speak(currentData.articles[ai].sentences[si].en, 0.95, say);
-      return;
-    }
-    const wb = t.closest("[data-word]");
-    if (wb) { sayWord(wb.dataset.word, wb); return; }
-    const sp = t.closest("[data-speak]");
-    if (sp) { speak(sp.dataset.speak, sp.dataset.slow ? 0.6 : 0.95, sp.classList.contains("icon-btn") ? sp : null); return; }
-
-    const all = t.closest("[data-readall]");
-    if (all) {
-      const a = currentData.articles[Number(all.dataset.readall)];
-      const text = [a.title + "."].concat(a.sentences.map((s) => s.en));
-      speak(text, all.dataset.slow ? 0.7 : 0.95, all);
-      return;
-    }
-  });
-  document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") closeCard();
-    if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && ev.target.classList.contains("w")) {
-      ev.preventDefault();
-      ev.target.click();
-    }
-  });
-  overlay.addEventListener("click", closeCard);
-  $("#closeCard").addEventListener("click", closeCard);
-
-  function applyArToggle() {
-    document.body.classList.toggle("no-ar", !toggleAr.checked);
-    try { localStorage.setItem("showAr", toggleAr.checked ? "1" : "0"); } catch (e) {}
-  }
-  try { if (localStorage.getItem("showAr") === "0") toggleAr.checked = false; } catch (e) {}
-  toggleAr.addEventListener("change", applyArToggle);
-  applyArToggle();
-
-  /* ---------- Data loading ---------- */
-  const embedded = window.__NEWS__ || null; // used by the single-file preview
-
-  async function getIndex() {
-    if (embedded) return { dates: Object.keys(embedded).sort().reverse() };
-    const r = await fetch("news/index.json", { cache: "no-cache" });
-    const j = await r.json();
-    return { dates: j.dates.slice().sort().reverse() };
-  }
-  async function getDay(date) {
-    if (embedded) return embedded[date];
-    const r = await fetch(`news/${date}.json`, { cache: "no-cache" });
-    return r.json();
-  }
-
-  function formatDate(d) {
-    try {
-      return new Date(d + "T12:00:00").toLocaleDateString("ar-SA-u-ca-gregory", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    } catch (e) { return d; }
-  }
-
-  async function loadDate(date) {
-    articlesEl.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
-    try {
-      renderDay(await getDay(date));
-      history.replaceState(null, "", "#" + date);
-    } catch (e) {
-      articlesEl.innerHTML = '<p class="empty">تعذّر تحميل أخبار هذا اليوم.</p>';
-    }
-  }
-
-  (async function init() {
-    try {
-      const { dates } = await getIndex();
-      dateSelect.innerHTML = dates.map((d) => `<option value="${d}">${formatDate(d)}</option>`).join("");
-      const fromHash = location.hash.slice(1);
-      const start = dates.includes(fromHash) ? fromHash : dates[0];
-      dateSelect.value = start;
-      dateSelect.addEventListener("change", () => loadDate(dateSelect.value));
-      await loadDate(start);
-    } catch (e) {
-      articlesEl.innerHTML = '<p class="empty">تعذّر تحميل قائمة الأخبار. إن كنت تفتح الملف مباشرة من جهازك، ارفعه إلى GitHub Pages أو شغّل خادمًا محليًا.</p>';
-    }
-  })();
-})();
-
-</script>
+  <script src="app.js"></script>
 </body>
 </html>
