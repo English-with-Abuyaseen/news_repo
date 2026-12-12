@@ -453,6 +453,7 @@
   const GUARDIAN_KEY = "test"; // free shared key; replace with your own free key from open-platform.theguardian.com
   const SOURCES = [
     { id: "g-world", name: "Guardian · العالم", type: "guardian", section: "world", rss: "https://www.theguardian.com/world/rss" },
+    { id: "cnn", name: "CNN · آخر الأخبار", type: "cnn" },
     { id: "bbc", name: "BBC · العالم", type: "rss", url: "https://feeds.bbci.co.uk/news/world/rss.xml" },
     { id: "g-tech", name: "Guardian · تقنية", type: "guardian", section: "technology", rss: "https://www.theguardian.com/uk/technology/rss" },
     { id: "bbc-tech", name: "BBC · تقنية", type: "rss", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
@@ -460,7 +461,7 @@
     { id: "bbc-health", name: "BBC · صحة", type: "rss", url: "https://feeds.bbci.co.uk/news/health/rss.xml" },
     { id: "g-biz", name: "Guardian · اقتصاد", type: "guardian", section: "business", rss: "https://www.theguardian.com/uk/business/rss" },
     { id: "g-sport", name: "Guardian · رياضة", type: "guardian", section: "sport", rss: "https://www.theguardian.com/uk/sport/rss" },
-    { id: "aje", name: "Al Jazeera", type: "rss", url: "https://www.aljazeera.com/xml/rss/all.xml" },
+    { id: "aje", name: "Al Jazeera", type: "rss", url: "https://www.aljazeera.com/xml/rss/all.xml", summaryOnly: true },
     { id: "npr", name: "NPR · العالم", type: "rss", url: "https://feeds.npr.org/1004/rss.xml" }
   ];
   const liveEl = $("#live");
@@ -509,7 +510,69 @@
       });
     }
   }
+  // CNN's RSS feeds stopped updating, so the headlines come from CNN's text-only site (lite.cnn.com).
+  async function loadCNN() {
+    const r = await fetch("https://r.jina.ai/https://lite.cnn.com/");
+    if (!r.ok) throw new Error("CNN " + r.status);
+    const md = await r.text();
+    const seen = new Set();
+    const items = [];
+    const re = /\[([^\]]{12,})\]\((https:\/\/lite\.cnn\.com\/(\d{4})\/(\d\d)\/(\d\d)\/[^)\s]+)\)/g;
+    let m;
+    while ((m = re.exec(md)) && items.length < 30) {
+      if (seen.has(m[2])) continue;
+      seen.add(m[2]);
+      items.push({ title: m[1].trim(), summary: "", body: "", img: "", link: m[2],
+        date: `${m[3]}-${m[4]}-${m[5]}T12:00:00Z`, dateOnly: true, source: "CNN", full: false });
+    }
+    if (!items.length) throw new Error("CNN empty");
+    return items;
+  }
+
+  /* Full article text: the page is fetched through Jina Reader (free, no key) and the
+     article itself is extracted with Mozilla Readability, the engine of Firefox's reader view. */
+  let readabilityP = null;
+  function loadReadability() {
+    if (window.Readability) return Promise.resolve();
+    if (!readabilityP) {
+      readabilityP = new Promise((res, rej) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js";
+        sc.onload = res;
+        sc.onerror = () => { readabilityP = null; rej(new Error("readability")); };
+        document.head.appendChild(sc);
+      });
+    }
+    return readabilityP;
+  }
+  const fullCache = {};
+  const JUNK = /hide caption|toggle caption|^updated:|^published:|^image (source|caption)|^getty images|^related:|^read more|^watch:|^listen|^sign up|^follow (us|bbc)|newsletter|contributed to this report|^copyright|^©/i;
+  async function fetchFullText(url) {
+    if (fullCache[url]) return fullCache[url];
+    const [r] = await Promise.all([
+      fetch("https://r.jina.ai/" + url, { headers: { "X-Return-Format": "html" } }),
+      loadReadability()
+    ]);
+    if (!r.ok) throw new Error("reader " + r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+    const base = doc.createElement("base");
+    base.href = url;
+    doc.head.appendChild(base);
+    const art = new window.Readability(doc).parse();
+    if (!art) throw new Error("no article");
+    const body = new DOMParser().parseFromString(art.content, "text/html");
+    const paras = Array.from(body.querySelectorAll("p, li"))
+      .filter((p) => !p.querySelector("p, li"))
+      .map((p) => p.textContent.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").replace(/\s+/g, " ").trim())
+      .filter((t) => t.length > 30 && !JUNK.test(t) && /[a-z]/.test(t));
+    const text = paras.join(" ");
+    if (text.split(" ").length < 60) throw new Error("too short");
+    fullCache[url] = text;
+    return text;
+  }
+
   async function loadSource(src) {
+    if (src.type === "cnn") return loadCNN();
     if (src.type === "guardian") {
       try { return await loadGuardian(src); }
       catch (e) { return loadRSS(src.rss, "The Guardian"); } // shared key busy: fall back to the RSS summaries
@@ -551,40 +614,51 @@
           <div class="txt">
             <div class="en">${esc(a.title)}</div>
             <div class="ar-line" data-tr="${esc(a.title)}"></div>
-            <div class="live-meta">${esc(a.source)}${a.date ? " · " + esc(fmtTime(a.date)) : ""}${a.full ? " · النص كاملًا" : ""}</div>
+            ${a.summary ? `<div class="live-sum">${esc(a.summary.length > 160 ? a.summary.slice(0, 157) + "…" : a.summary)}</div>` : ""}
+            <div class="live-meta">${esc(a.source)}${a.date ? " · " + esc(a.dateOnly ? formatDate(a.date.slice(0, 10)) : fmtTime(a.date)) : ""}</div>
           </div>
         </div>`).join("");
     observeTr(liveEl);
   }
-  function openLive(i, push) {
-    stopAll();
-    const a = liveItems[i];
-    if (!a) return;
-    liveScroll = window.scrollY;
-    const sentences = splitSentences(fixText(a.full && a.body ? a.body : a.summary));
-    liveArticle = { item: a, sentences };
-    let host = "";
-    try { host = new URL(a.link).hostname.replace(/^www\./, ""); } catch (e) {}
-    liveEl.innerHTML = `
-      <button class="back" data-liveback="1">→ رجوع إلى قائمة الأخبار</button>
-      <article class="article">
-        ${a.img ? `<img class="art-img" src="${esc(a.img)}" alt="" onerror="this.remove()">` : ""}
-        <div class="meta"><span class="tag">${esc(a.source)}${a.date ? " · " + esc(fmtTime(a.date)) : ""}</span></div>
-        <h2 class="title-en">${renderEnglish(a.title, false)}</h2>
-        <p class="title-ar ar-line" data-tr="${esc(a.title)}"></p>
-        <div class="article-actions" style="margin:0 0 6px">
-          <button class="btn primary" data-liveread="1">▶ استمع للخبر كاملًا</button>
-          <button class="btn" data-liveread="1" data-slow="1">🐢 ببطء</button>
-        </div>
-        ${sentences.map((s, si) => `
+  function sentenceHtml(s, si) {
+    return `
           <div class="sentence" data-si="${si}">
             <div class="en-line">
               <button class="icon-btn" data-lsay="${si}" aria-label="استمع للجملة" title="استمع">🔊</button>
               <div class="en-text">${renderEnglish(s, false)}</div>
             </div>
             <div class="ar-line" data-tr="${esc(s)}"></div>
-          </div>`).join("")}
-        ${!a.full ? `<div class="live-note">هذا المصدر يعطي ملخّص الخبر فقط. لقراءة الخبر كاملًا افتح موقعه الأصلي، أو اختر أخبار Guardian لأنها تأتي غالبًا بالنص كاملًا.</div>` : ""}
+          </div>`;
+  }
+  function renderLiveBody(sentences, note) {
+    liveArticle.sentences = sentences;
+    const box = $("#liveBody", liveEl);
+    if (!box) return;
+    box.innerHTML = sentences.map(sentenceHtml).join("") + (note ? `<div class="live-note">${note}</div>` : "");
+    observeTr(box);
+  }
+  function openLive(i, push) {
+    stopAll();
+    const a = liveItems[i];
+    if (!a) return;
+    liveScroll = window.scrollY;
+    const src = SOURCES.find((x) => x.id === liveSource) || {};
+    liveArticle = { item: a, sentences: [] };
+    let host = "";
+    try { host = new URL(a.link).hostname.replace(/^www\./, ""); } catch (e) {}
+    const when = a.date ? (a.dateOnly ? formatDate(a.date.slice(0, 10)) : fmtTime(a.date)) : "";
+    liveEl.innerHTML = `
+      <button class="back" data-liveback="1">→ رجوع إلى قائمة الأخبار</button>
+      <article class="article">
+        ${a.img ? `<img class="art-img" src="${esc(a.img)}" alt="" onerror="this.remove()">` : ""}
+        <div class="meta"><span class="tag">${esc(a.source)}${when ? " · " + esc(when) : ""}</span></div>
+        <h2 class="title-en">${renderEnglish(a.title, false)}</h2>
+        <p class="title-ar ar-line" data-tr="${esc(a.title)}"></p>
+        <div class="article-actions" style="margin:0 0 6px">
+          <button class="btn primary" data-liveread="1">▶ استمع للخبر كاملًا</button>
+          <button class="btn" data-liveread="1" data-slow="1">🐢 ببطء</button>
+        </div>
+        <div id="liveBody"></div>
         <div class="article-actions">
           <a class="source" href="${esc(a.link)}" target="_blank" rel="noopener">المصدر: ${esc(host)} ↗</a>
         </div>
@@ -592,6 +666,29 @@
     window.scrollTo(0, 0);
     if (push !== false) history.pushState({ live: 1 }, "", location.hash || "#live");
     observeTr(liveEl);
+
+    const summary = splitSentences(fixText(a.summary));
+    const noteFail = "تعذّر جلب الخبر كاملًا الآن، فهذا ملخّصه. لقراءته كاملًا افتح موقعه الأصلي من الرابط بالأسفل.";
+    if (a.full && a.body) { renderLiveBody(splitSentences(fixText(a.body))); return; }
+    if (src.summaryOnly) {
+      renderLiveBody(summary, "هذا الموقع لا يسمح بجلب نص الخبر كاملًا، فهذا ملخّصه. لقراءته كاملًا افتح موقعه الأصلي من الرابط بالأسفل.");
+      return;
+    }
+    $("#liveBody", liveEl).innerHTML = '<div class="empty"><div class="spinner"></div>جارٍ تحميل الخبر كاملًا…</div>';
+    const item = a;
+    fetchFullText(a.link)
+      .then((text) => {
+        if (!liveArticle || liveArticle.item !== item) return;
+        item.body = text;
+        item.full = true;
+        renderLiveBody(splitSentences(fixText(text)));
+      })
+      .catch(() => {
+        if (!liveArticle || liveArticle.item !== item) return;
+        if (summary.length) renderLiveBody(summary, noteFail);
+        else $("#liveBody", liveEl).innerHTML = `<div class="live-note">تعذّر جلب الخبر الآن.
+          <button class="retry" data-liveretry="${i}">إعادة المحاولة</button> أو افتح موقعه الأصلي من الرابط بالأسفل.</div>`;
+      });
   }
   function closeLive() {
     stopAll();
@@ -600,6 +697,7 @@
     requestAnimationFrame(() => window.scrollTo(0, liveScroll));
   }
   function readLive(slow, btn) {
+    if (!liveArticle || !liveArticle.sentences.length) return;
     const els = $$(".sentence", liveEl);
     speak(liveArticle.sentences, slow ? 0.7 : 0.95, btn, (i) => {
       els.forEach((e) => e.classList.remove("reading"));
@@ -891,6 +989,8 @@
     const li = t.closest("[data-live]");
     if (li) { openLive(Number(li.dataset.live)); return; }
     if (t.closest("[data-liveback]")) { history.back(); return; }
+    const lrt = t.closest("[data-liveretry]");
+    if (lrt) { openLive(Number(lrt.dataset.liveretry), false); return; }
     const lr = t.closest("[data-liveread]");
     if (lr) { readLive(!!lr.dataset.slow, lr); return; }
     const ls = t.closest("[data-lsay]");
